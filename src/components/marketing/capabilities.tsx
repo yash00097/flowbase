@@ -53,8 +53,8 @@ const capabilities: Capability[] = [
   },
   {
     label: "AI nodes",
-    title: "Claude, GPT, Gemini. First-class.",
-    body: "Chain prompts with typed variables. Handlebars for templating. Stream outputs into downstream nodes.",
+    title: "Eight AI providers. First-class.",
+    body: "Claude, GPT, Gemini, Grok, DeepSeek, Kimi, Qwen, Muse. Pick a model per node or paste any model ID. Handlebars templating, outputs stream downstream.",
     icon: Braces,
     span: "md",
     visual: "code",

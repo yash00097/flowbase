@@ -112,6 +112,11 @@ enum CredentialType {
   OPENAI
   ANTHROPIC
   TELEGRAM
+  DEEPSEEK
+  XAI
+  MOONSHOT
+  QWEN
+  META
 }
 
 model Workflow {
@@ -144,6 +149,11 @@ enum NodeType {
   WEBHOOK_TRIGGER
   IF
   GMAIL_TRIGGER
+  DEEPSEEK
+  XAI
+  MOONSHOT
+  QWEN
+  META
 }
 
 model Node{

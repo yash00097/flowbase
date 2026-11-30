@@ -6,13 +6,18 @@ import { stripeTriggerExecutor } from "@/features/triggers/components/stripe-tri
 import { webhookTriggerExecutor } from "@/features/triggers/components/webhook-trigger/executor";
 import { NodeType } from "@/generated/prisma";
 import { anthropicExecutor } from "../components/anthropic/executor";
+import { deepseekExecutor } from "../components/deepseek/executor";
 import { discordExecutor } from "../components/discord/executor";
 import { geminiExecutor } from "../components/gemini/executor";
 import { HttpRequestExecutor } from "../components/http-request/executor";
+import { metaExecutor } from "../components/meta/executor";
+import { moonshotExecutor } from "../components/moonshot/executor";
 import { openaiExecutor } from "../components/openai/executor";
+import { qwenExecutor } from "../components/qwen/executor";
 import { slackExecutor } from "../components/slack/executor";
 import { telegramExecutor } from "../components/telegram/executor";
 import { whatsappExecutor } from "../components/whatsapp/executor";
+import { xaiExecutor } from "../components/xai/executor";
 import type { NodeExecutor } from "../types";
 
 export const executorRegistry: Record<NodeType, NodeExecutor> = {
@@ -31,6 +36,11 @@ export const executorRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.TELEGRAM]: telegramExecutor,
   [NodeType.WEBHOOK_TRIGGER]: webhookTriggerExecutor,
   [NodeType.IF]: ifExecutor,
+  [NodeType.DEEPSEEK]: deepseekExecutor,
+  [NodeType.XAI]: xaiExecutor,
+  [NodeType.MOONSHOT]: moonshotExecutor,
+  [NodeType.QWEN]: qwenExecutor,
+  [NodeType.META]: metaExecutor,
 };
 
 export const getExecutor = (type: NodeType): NodeExecutor => {

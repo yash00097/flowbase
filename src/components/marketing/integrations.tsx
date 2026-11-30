@@ -13,6 +13,11 @@ const integrations: Array<{ name: string; src: string }> = [
   { name: "Anthropic", src: "/logos/anthropic.svg" },
   { name: "OpenAI", src: "/logos/openai.svg" },
   { name: "Gemini", src: "/logos/gemini.svg" },
+  { name: "DeepSeek", src: "/logos/deepseek.svg" },
+  { name: "Grok", src: "/logos/xai.svg" },
+  { name: "Kimi", src: "/logos/moonshot.svg" },
+  { name: "Qwen", src: "/logos/qwen.svg" },
+  { name: "Meta Muse", src: "/logos/meta.svg" },
   { name: "Stripe", src: "/logos/stripe.svg" },
   { name: "Google Form", src: "/logos/googleform.svg" },
 ];
@@ -61,7 +66,7 @@ export function Integrations() {
               </span>
             </div>
           ))}
-          <div className="flex aspect-[3/2] flex-col items-start justify-between bg-[color:var(--fb-paper)] p-5">
+          <div className="col-span-2 flex min-h-24 flex-col items-start justify-between bg-[color:var(--fb-paper)] p-5 md:col-span-4 lg:col-span-2">
             <span className="fb-display text-[22px] font-[500] text-[color:var(--fb-accent-ink)]">
               +more
             </span>

@@ -18,6 +18,11 @@ import { telegramChannel } from "./channels/telegram";
 import { webhookTriggerChannel } from "./channels/webhook-trigger";
 import { ifChannel } from "./channels/if";
 import { gmailTriggerChannel } from "./channels/gmail-trigger";
+import { deepseekChannel } from "./channels/deepseek";
+import { xaiChannel } from "./channels/xai";
+import { moonshotChannel } from "./channels/moonshot";
+import { qwenChannel } from "./channels/qwen";
+import { metaChannel } from "./channels/meta";
 import { sendExecutionEmail } from "@/lib/email";
 
 
@@ -93,6 +98,11 @@ export const executeWorkflow = inngest.createFunction(
       webhookTriggerChannel(),
       ifChannel(),
       gmailTriggerChannel(),
+      deepseekChannel(),
+      xaiChannel(),
+      moonshotChannel(),
+      qwenChannel(),
+      metaChannel(),
     ],
   },
   async ({ event, step, publish }) => {

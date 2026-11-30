@@ -5,6 +5,7 @@ import { useReactFlow } from "@xyflow/react";
 import { GlobeIcon, MousePointerIcon, SearchIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { AI_PROVIDERS } from "@/features/executions/lib/ai-providers";
 import {
     Accordion,
     AccordionContent,
@@ -101,6 +102,36 @@ const executionNodeGroups: NodeTypeGroup[] = [
     label: "Anthropic",
     description: "Uses Anthropic's API to generate text.",
     icon: "/logos/anthropic.svg",
+  },
+  {
+    type: NodeType.DEEPSEEK,
+    label: AI_PROVIDERS.deepseek.label,
+    description: "Uses DeepSeek's API to generate text.",
+    icon: AI_PROVIDERS.deepseek.logo,
+  },
+  {
+    type: NodeType.XAI,
+    label: AI_PROVIDERS.xai.label,
+    description: "Uses Grok's API to generate text.",
+    icon: AI_PROVIDERS.xai.logo,
+  },
+  {
+    type: NodeType.MOONSHOT,
+    label: AI_PROVIDERS.moonshot.label,
+    description: "Uses Kimi's API to generate text.",
+    icon: AI_PROVIDERS.moonshot.logo,
+  },
+  {
+    type: NodeType.QWEN,
+    label: AI_PROVIDERS.qwen.label,
+    description: "Uses Qwen's API to generate text.",
+    icon: AI_PROVIDERS.qwen.logo,
+  },
+  {
+    type: NodeType.META,
+    label: AI_PROVIDERS.meta.label,
+    description: "Uses Meta's Muse API to generate text.",
+    icon: AI_PROVIDERS.meta.logo,
   },
         ],
     },

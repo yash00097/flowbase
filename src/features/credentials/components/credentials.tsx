@@ -15,6 +15,7 @@ import { useEntitySearch } from "@/hooks/use-entity-search";
 import { useCredentialsParams } from "../hooks/use-credentials-params";
 import { useRemoveCredential, useSuspenseCredentials } from "../hooks/use-credentials";
 import { Credential, CredentialType } from "@/generated/prisma";
+import { AI_PROVIDERS } from "@/features/executions/lib/ai-providers";
 import Image from "next/image";
 
 export const CredentialsSearch = () => {
@@ -109,6 +110,11 @@ const credentialLogos: Record<CredentialType, string> = {
   [CredentialType.ANTHROPIC]: "/logos/anthropic.svg",
   [CredentialType.GEMINI]: "/logos/gemini.svg",
   [CredentialType.TELEGRAM]: "/logos/telegram.svg",
+  [CredentialType.DEEPSEEK]: AI_PROVIDERS.deepseek.logo,
+  [CredentialType.XAI]: AI_PROVIDERS.xai.logo,
+  [CredentialType.MOONSHOT]: AI_PROVIDERS.moonshot.logo,
+  [CredentialType.QWEN]: AI_PROVIDERS.qwen.logo,
+  [CredentialType.META]: AI_PROVIDERS.meta.logo,
 };
 
 export const CredentialItem = ({data}: {data: Credential}) =>{

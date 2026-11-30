@@ -1,5 +1,10 @@
 import { InitialNode } from "@/components/initial-node";
 import { AnthropicNode } from "@/features/executions/components/anthropic/node";
+import { DeepSeekNode } from "@/features/executions/components/deepseek/node";
+import { XaiNode } from "@/features/executions/components/xai/node";
+import { MoonshotNode } from "@/features/executions/components/moonshot/node";
+import { QwenNode } from "@/features/executions/components/qwen/node";
+import { MetaNode } from "@/features/executions/components/meta/node";
 import { DiscordNode } from "@/features/executions/components/discord/node";
 import { GeminiNode } from "@/features/executions/components/gemini/node";
 import { HttpRequestNode } from "@/features/executions/components/http-request/node";
@@ -32,6 +37,11 @@ export const nodeComponents = {
     [NodeType.WEBHOOK_TRIGGER]: webhookTriggerNode,
     [NodeType.IF]: IfNode,
     [NodeType.GMAIL_TRIGGER]: GmailTriggerNode,
+    [NodeType.DEEPSEEK]: DeepSeekNode,
+    [NodeType.XAI]: XaiNode,
+    [NodeType.MOONSHOT]: MoonshotNode,
+    [NodeType.QWEN]: QwenNode,
+    [NodeType.META]: MetaNode,
 } as const satisfies NodeTypes;
 
 export type RegisteredNodeTypes = keyof typeof nodeComponents;

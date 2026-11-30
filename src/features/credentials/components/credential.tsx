@@ -1,6 +1,7 @@
 "use client";
 
 import { CredentialType } from "@/generated/prisma";
+import { AI_PROVIDERS } from "@/features/executions/lib/ai-providers";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { 
@@ -61,6 +62,31 @@ const credentialTypeOptions = [
         label: "Gemini",
         value: CredentialType.GEMINI,
         logo: "/logos/gemini.svg",
+    },
+    {
+        label: "DeepSeek",
+        value: CredentialType.DEEPSEEK,
+        logo: AI_PROVIDERS.deepseek.logo,
+    },
+    {
+        label: "xAI (Grok)",
+        value: CredentialType.XAI,
+        logo: AI_PROVIDERS.xai.logo,
+    },
+    {
+        label: "Moonshot (Kimi)",
+        value: CredentialType.MOONSHOT,
+        logo: AI_PROVIDERS.moonshot.logo,
+    },
+    {
+        label: "Alibaba (Qwen)",
+        value: CredentialType.QWEN,
+        logo: AI_PROVIDERS.qwen.logo,
+    },
+    {
+        label: "Meta (Muse)",
+        value: CredentialType.META,
+        logo: AI_PROVIDERS.meta.logo,
     },
     {
         label: "Telegram",

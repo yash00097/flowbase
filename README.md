@@ -47,7 +47,7 @@ Drag-and-drop node-based editor powered by React Flow. Add nodes, connect them, 
 Every node publishes live status updates (loading → success / error) via **Inngest Realtime** channels streamed directly into the editor UI.
 
 ### 🤖 Multi-Provider AI Nodes
-Run prompts through **Gemini**, **OpenAI**, or **Anthropic** with stored credentials. Chain AI outputs into downstream nodes with Handlebars template variables.
+Run prompts through **OpenAI**, **Anthropic**, **Gemini**, **DeepSeek**, **xAI Grok**, **Moonshot Kimi**, **Alibaba Qwen**, or **Meta Muse** with stored credentials. Each node has a model dropdown (latest models preselected) plus a **Custom…** option for any model ID, so new releases work without a code change. Chain AI outputs into downstream nodes with Handlebars template variables.
 
 ### 🌐 HTTP Request Node
 Make authenticated API calls to any endpoint. Full support for GET / POST / PUT / PATCH / DELETE with templated bodies and dynamic URLs.
@@ -140,8 +140,9 @@ src/
 ├── features/
 │   ├── executions/          # Execution nodes (AI, HTTP, messaging)
 │   │   └── components/
-│   │       ├── anthropic/
-│   │       ├── gemini/
+│   │       ├── ai/              # Shared AI node dialog + node (model picker)
+│   │       ├── anthropic/       # Per-provider wrappers: openai, anthropic, gemini,
+│   │       ├── gemini/          #   deepseek, xai, moonshot, qwen, meta
 │   │       ├── openai/
 │   │       ├── discord/
 │   │       ├── slack/
@@ -182,7 +183,7 @@ src/
 | **Database** | PostgreSQL + Prisma ORM |
 | **Auth** | better-auth (email + GitHub + Google) |
 | **Job Engine** | Inngest (async execution + realtime) |
-| **AI SDKs** | @ai-sdk/anthropic, @ai-sdk/google, @ai-sdk/openai |
+| **AI SDKs** | Vercel AI SDK v6 line: @ai-sdk/openai, anthropic, google, deepseek, xai, moonshotai, alibaba, openai-compatible (Meta Muse) |
 | **Billing** | Polar (subscriptions + checkout) |
 | **Encryption** | Cryptr (credential encryption at rest) |
 | **Templates** | Handlebars (variable interpolation) |
@@ -343,7 +344,7 @@ yourNodeChannel(),
 - [x] Visual workflow editor (React Flow)
 - [x] Manual, Webhook, Google Form, Stripe triggers
 - [x] HTTP Request node
-- [x] AI nodes (Gemini, OpenAI, Anthropic)
+- [x] AI nodes (OpenAI, Anthropic, Gemini, DeepSeek, xAI Grok, Moonshot Kimi, Alibaba Qwen, Meta Muse) with per-node model picker
 - [x] Messaging nodes (Slack, Discord, Telegram, WhatsApp)
 - [x] If/Else conditional branching
 - [x] Execution history + audit log
