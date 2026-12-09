@@ -42,21 +42,25 @@ export const credentialsRouter = createTRPCRouter({
                 id: z.string(), 
                 name: z.string().min(1, "Name is required"),
                 type: z.enum(CredentialType),
-                value: z.string().min(1, "Value is required")
+                value: z.string().trim().min(1, "Value is required").optional(),
             })
         )
         .mutation(async({ ctx, input }) => {
-            const { id, name, type, value } = input;
+            // type is accepted for client compatibility but never written: nodes reference this credential's provider.
+            const { id, name, value } = input;
+            const where = { id, userId: ctx.auth.user.id };
+            const existing = await prisma.credential.findUniqueOrThrow({
+                where,
+                select: { value: true },
+            });
+            // A stale form may send back the stored ciphertext; re-encrypting it would corrupt the secret.
+            const hasNewValue = value !== undefined && value !== existing.value;
 
             return prisma.credential.update({
-                where: {
-                    id,
-                    userId: ctx.auth.user.id,
-                },
+                where,
                 data: {
                     name,
-                    type,
-                    value: encrypt(value),
+                    ...(hasNewValue && { value: encrypt(value) }),
                 },
             });
         }),
@@ -68,6 +72,7 @@ export const credentialsRouter = createTRPCRouter({
                     id: input.id,
                     userId: ctx.auth.user.id,
                 },
+                select: { id: true, name: true, type: true, createdAt: true, updatedAt: true },
             });
         }),
     getMany: protectedProcedure
