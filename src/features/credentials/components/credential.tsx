@@ -1,11 +1,11 @@
 "use client";
 
 import { CredentialType } from "@/generated/prisma";
-import { AI_PROVIDERS } from "@/features/executions/lib/ai-providers";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { 
-    useCreateCredential, 
+import { useMemo } from "react";
+import { ExternalLinkIcon } from "lucide-react";
+import {
+    useCreateCredential,
     useUpdateCredential,
     useSuspenseCredential,
 } from "../hooks/use-credentials";
@@ -23,13 +23,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
     Card,
     CardContent,
     CardDescription,
@@ -38,69 +31,40 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { CREDENTIAL_TYPES } from "../lib/credential-types";
+import { CredentialTypePicker } from "./credential-type-picker";
 
-const formSchema = z.object({
-    name: z.string().min(1, "Name is required"),
-    type: z.enum(CredentialType),
-    value: z.string().min(1, "API key is required"),
-});
+// Required checks live in one superRefine: Zod skips object refinements once a field check fails,
+// so field-level .min(1) would hide the second error.
+const createFormSchema = (isEdit: boolean) =>
+    z
+        .object({
+            name: z.string(),
+            type: z.enum(CredentialType),
+            value: z.string(),
+        })
+        .superRefine(({ name, type, value }, ctx) => {
+            if (!name.trim()) {
+                ctx.addIssue({ code: "custom", path: ["name"], message: "Name is required" });
+            }
+            if (!isEdit && !value.trim()) {
+                ctx.addIssue({
+                    code: "custom",
+                    path: ["value"],
+                    message: `${CREDENTIAL_TYPES[type].valueLabel} is required`,
+                });
+            }
+        });
 
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
 
-const credentialTypeOptions = [
-    {
-        label: "OpenAI",
-        value: CredentialType.OPENAI,
-        logo: "/logos/openai.svg",
-    },
-    {
-        label: "Anthropic",
-        value: CredentialType.ANTHROPIC,
-        logo: "/logos/anthropic.svg",
-    },
-    {
-        label: "Gemini",
-        value: CredentialType.GEMINI,
-        logo: "/logos/gemini.svg",
-    },
-    {
-        label: "DeepSeek",
-        value: CredentialType.DEEPSEEK,
-        logo: AI_PROVIDERS.deepseek.logo,
-    },
-    {
-        label: "xAI (Grok)",
-        value: CredentialType.XAI,
-        logo: AI_PROVIDERS.xai.logo,
-    },
-    {
-        label: "Moonshot (Kimi)",
-        value: CredentialType.MOONSHOT,
-        logo: AI_PROVIDERS.moonshot.logo,
-    },
-    {
-        label: "Alibaba (Qwen)",
-        value: CredentialType.QWEN,
-        logo: AI_PROVIDERS.qwen.logo,
-    },
-    {
-        label: "Meta (Muse)",
-        value: CredentialType.META,
-        logo: AI_PROVIDERS.meta.logo,
-    },
-    {
-        label: "Telegram",
-        value: CredentialType.TELEGRAM,
-        logo: "/logos/telegram.svg",
-    }
-];
+const normalizeSecret = (value: string) => value.trim() || undefined;
 
 interface CredentialFormProps {
   initialData?: {
     id?: string;
     name: string;
     type: CredentialType;
-    value: string;
   };
 }
 
@@ -111,33 +75,54 @@ export const CredentialForm = ({ initialData }: CredentialFormProps) => {
     const { handleError, modal } = useUpgradeModal();
 
     const isEdit = !!initialData?.id;
+    const schema = useMemo(() => createFormSchema(isEdit), [isEdit]);
 
     const form = useForm<FormValues>({
-        resolver: zodResolver(formSchema),
-        defaultValues: initialData || {
-            name: "",
-            type: CredentialType.OPENAI,
-            value:"",
-        }
+        resolver: zodResolver(schema),
+        defaultValues: initialData
+            ? { ...initialData, value: "" }
+            : {
+                name: CREDENTIAL_TYPES.OPENAI.defaultName,
+                type: CredentialType.OPENAI,
+                value: "",
+            },
     });
 
     const type = form.watch("type");
+    const config = CREDENTIAL_TYPES[type];
+    // Read during render to subscribe to dirtyFields.
+    const { dirtyFields } = form.formState;
+
+    const handleTypeChange = (next: CredentialType) => {
+        form.setValue("type", next);
+        if (!dirtyFields.name) {
+            // No shouldDirty: only user typing marks the name as theirs.
+            form.setValue("name", CREDENTIAL_TYPES[next].defaultName);
+        }
+    };
 
     const onSubmit = async (values: FormValues) => {
+        const value = normalizeSecret(values.value);
+
         if (isEdit && initialData?.id) {
             await updateCredential.mutateAsync({
-            id: initialData.id,
-            ...values,
+                id: initialData.id,
+                name: values.name,
+                type: values.type,
+                ...(value && { value }),
             });
         } else {
-            await createCredential.mutateAsync(values, {
-            onSuccess: (data) => {
-                router.push(`/credentials/${data.id}`);
-            },
-            onError: (error) => {
-                handleError(error);
-            },
-            });
+            await createCredential.mutateAsync(
+                { name: values.name, type: values.type, value: value ?? "" },
+                {
+                    onSuccess: (data) => {
+                        router.push(`/credentials/${data.id}`);
+                    },
+                    onError: (error) => {
+                        handleError(error);
+                    },
+                },
+            );
         }
     };
 
@@ -161,6 +146,11 @@ export const CredentialForm = ({ initialData }: CredentialFormProps) => {
                             onSubmit={form.handleSubmit(onSubmit)}
                             className="space-y-6"
                         >
+                        <CredentialTypePicker
+                            value={type}
+                            onChange={handleTypeChange}
+                            locked={isEdit}
+                        />
                         <FormField
                             control={form.control}
                             name="name"
@@ -168,46 +158,8 @@ export const CredentialForm = ({ initialData }: CredentialFormProps) => {
                                 <FormItem>
                                     <FormLabel>Name</FormLabel>
                                     <FormControl>
-                                        <Input placeholder={type === CredentialType.TELEGRAM ? "mybot" : "My API Key"} {...field} />
+                                        <Input placeholder={config.defaultName} {...field} />
                                     </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="type"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Type</FormLabel>
-                                    <Select 
-                                        onValueChange={field.onChange} 
-                                        defaultValue={field.value}
-                                    >
-                                        <FormControl>
-                                            <SelectTrigger className="w-full">
-                                                <SelectValue/>
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {credentialTypeOptions.map((option) => (
-                                                <SelectItem
-                                                    key={option.value}
-                                                    value={option.value}
-                                                >
-                                                <div className="flex items-center gap-2">
-                                                    <Image
-                                                        src={option.logo}
-                                                        alt={option.label}
-                                                        width={16}
-                                                        height={16}
-                                                    />
-                                                    {option.label}  
-                                                </div>
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -217,14 +169,30 @@ export const CredentialForm = ({ initialData }: CredentialFormProps) => {
                             name="value"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>{type === CredentialType.TELEGRAM ? "Bot Token" : "API Key"}</FormLabel>
+                                    <FormLabel>{config.valueLabel}</FormLabel>
                                     <FormControl>
-                                        <Input 
-                                            type="password" 
-                                            placeholder={type === CredentialType.TELEGRAM ? "123456789:ABC..." : "sk-..."} 
-                                            {...field} 
+                                        <Input
+                                            type="password"
+                                            autoComplete="off"
+                                            placeholder={
+                                                isEdit
+                                                    ? `Leave blank to keep the current ${config.valueLabel}`
+                                                    : config.valuePlaceholder
+                                            }
+                                            {...field}
                                         />
                                     </FormControl>
+                                    {config.docs && (
+                                        <a
+                                            href={config.docs.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1 text-xs underline-offset-4 hover:underline"
+                                        >
+                                            {config.docs.text}
+                                            <ExternalLinkIcon className="size-3" />
+                                        </a>
+                                    )}
                                     <FormMessage />
                                 </FormItem>
                             )}
