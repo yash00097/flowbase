@@ -65,12 +65,15 @@ export const slackExecutor: NodeExecutor<SlackData> = async ({
         ),
     });
 
+    // Incoming webhooks require `text`; Workflow Builder webhooks read the `content` variable.
+    const isIncomingWebhook = new URL(url).pathname.startsWith("/services/");
+
     const result = await step.run("slack-webhook", async () => {
       await postWebhook({
         url,
-        json: {
-          content: content.slice(0, 40000),
-        },
+        json: isIncomingWebhook
+          ? { text: content.slice(0, 40000) }
+          : { content: content.slice(0, 40000) },
         nodeName: "Slack",
       });
 

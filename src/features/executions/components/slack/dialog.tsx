@@ -139,7 +139,7 @@ export const SlackDialog = ({
                                         />
                                     </FormControl>
                                     <FormDescription>
-                                       The message to send. Use {"{{variables}}"} for simple values or {"{{json variable}}"} to stringify objects.
+                                       The message to send. Use {"{{variables}}"} for simple values or {"{{json variable}}"} to stringify objects. For Workflow Builder webhooks, name the webhook variable "content".
                                     </FormDescription>
                                     <FormMessage />
                                 </FormItem>
