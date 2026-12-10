@@ -32,8 +32,9 @@ import { fetchTelegramChats, type TelegramChat } from "./actions";
 import { useCredentialsByType } from "@/features/credentials/hooks/use-credentials";
 import { CredentialType } from "@/generated/prisma";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2Icon } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
 
@@ -105,6 +106,12 @@ export const TelegramDialog = ({
         }
     }, [open, defaultValues, form]);
 
+    // Don't validate on reset: an empty chat mid-load is expected, not a user error.
+    const clearChat = useCallback(() => {
+        form.setValue("chatId", "", { shouldDirty: true });
+        form.clearErrors("chatId");
+    }, [form]);
+
     const watchVariableName = form.watch("variableName") || "myTelegramMessage";
     const watchCredentialId = form.watch("credentialId");
 
@@ -135,10 +142,7 @@ export const TelegramDialog = ({
                 const currentChatId = form.getValues("chatId");
                 const hasCurrentChat = chats.some((chat) => chat.chatId === currentChatId);
                 if (!hasCurrentChat) {
-                    form.setValue("chatId", "", {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                    });
+                    clearChat();
                 }
             } catch {
                 if (isCancelled) {
@@ -146,10 +150,7 @@ export const TelegramDialog = ({
                 }
 
                 setTelegramChats([]);
-                form.setValue("chatId", "", {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                });
+                clearChat();
                 toast.error("Failed to load Telegram chats from this bot.");
             } finally {
                 if (!isCancelled) {
@@ -163,7 +164,7 @@ export const TelegramDialog = ({
         return () => {
             isCancelled = true;
         };
-    }, [open, watchCredentialId, form]);
+    }, [open, watchCredentialId, form, clearChat]);
 
     const handleFormSubmit = (data: TelegramFormValues) => {
         onSubmit(data);
@@ -213,10 +214,7 @@ export const TelegramDialog = ({
                                         onValueChange={(value) => {
                                             field.onChange(value);
                                             setTelegramChats([]);
-                                            form.setValue("chatId", "", {
-                                                shouldDirty: true,
-                                                shouldValidate: true,
-                                            });
+                                            clearChat();
                                         }}
                                         value={field.value || undefined}
                                         disabled={isLoadingCredentials || !credentials?.length}
@@ -265,15 +263,20 @@ export const TelegramDialog = ({
                                     >
                                         <FormControl>
                                             <SelectTrigger className="w-full">
-                                                <SelectValue
-                                                    placeholder={
-                                                        !watchCredentialId
-                                                            ? "Select a credential first"
-                                                            : isLoadingChats
-                                                              ? "Loading chats..."
-                                                              : "No chats found"
-                                                    }
-                                                />
+                                                <span className="flex items-center gap-2 truncate">
+                                                    {isLoadingChats && (
+                                                        <Loader2Icon className="size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" />
+                                                    )}
+                                                    <SelectValue
+                                                        placeholder={
+                                                            !watchCredentialId
+                                                                ? "Select a credential first"
+                                                                : isLoadingChats
+                                                                  ? "Fetching chats from Telegram..."
+                                                                  : "No chats found"
+                                                        }
+                                                    />
+                                                </span>
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>

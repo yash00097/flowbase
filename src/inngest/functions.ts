@@ -14,6 +14,8 @@ import { anthropicChannel } from "./channels/anthropic";
 import { discordChannel } from "./channels/discord";
 import { whatsappChannel } from "./channels/whatsapp";
 import { slackChannel } from "./channels/slack";
+import { googleChatChannel } from "./channels/google-chat";
+import { mattermostChannel } from "./channels/mattermost";
 import { telegramChannel } from "./channels/telegram";
 import { webhookTriggerChannel } from "./channels/webhook-trigger";
 import { ifChannel } from "./channels/if";
@@ -95,6 +97,8 @@ export const executeWorkflow = inngest.createFunction(
       whatsappChannel(),
       slackChannel(),
       telegramChannel(),
+      googleChatChannel(),
+      mattermostChannel(),
       webhookTriggerChannel(),
       ifChannel(),
       gmailTriggerChannel(),

@@ -164,6 +164,18 @@ const executionNodeGroups: NodeTypeGroup[] = [
     description: "Send a message to a Telegram.",
     icon: "/logos/telegram.svg",
   },
+  {
+    type: NodeType.GOOGLE_CHAT,
+    label: "Google Chat",
+    description: "Send a message to a Google Chat space.",
+    icon: "/logos/google-chat.svg",
+  },
+  {
+    type: NodeType.MATTERMOST,
+    label: "Mattermost",
+    description: "Send a message to a Mattermost channel.",
+    icon: "/logos/mattermost.svg",
+  },
     ],
   },
 ];

@@ -9,7 +9,9 @@ import { anthropicExecutor } from "../components/anthropic/executor";
 import { deepseekExecutor } from "../components/deepseek/executor";
 import { discordExecutor } from "../components/discord/executor";
 import { geminiExecutor } from "../components/gemini/executor";
+import { googleChatExecutor } from "../components/google-chat/executor";
 import { HttpRequestExecutor } from "../components/http-request/executor";
+import { mattermostExecutor } from "../components/mattermost/executor";
 import { metaExecutor } from "../components/meta/executor";
 import { moonshotExecutor } from "../components/moonshot/executor";
 import { openaiExecutor } from "../components/openai/executor";
@@ -34,6 +36,8 @@ export const executorRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.WHATSAPP]: whatsappExecutor,
   [NodeType.SLACK]: slackExecutor,
   [NodeType.TELEGRAM]: telegramExecutor,
+  [NodeType.GOOGLE_CHAT]: googleChatExecutor,
+  [NodeType.MATTERMOST]: mattermostExecutor,
   [NodeType.WEBHOOK_TRIGGER]: webhookTriggerExecutor,
   [NodeType.IF]: ifExecutor,
   [NodeType.DEEPSEEK]: deepseekExecutor,

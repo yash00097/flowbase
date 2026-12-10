@@ -154,6 +154,8 @@ enum NodeType {
   MOONSHOT
   QWEN
   META
+  GOOGLE_CHAT
+  MATTERMOST
 }
 
 model Node{

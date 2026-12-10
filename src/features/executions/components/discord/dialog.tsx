@@ -113,7 +113,7 @@ export const DiscordDialog = ({
                                         />
                                     </FormControl>
                                     <FormDescription>
-                                        Use this name to reference the result in other nodes:{""} {`{{${watchVariableName}.text}}`} 
+                                        Use this name to reference the result in other nodes:{""} {`{{${watchVariableName}.messageContent}}`} 
                                     </FormDescription>
                                     <FormMessage />
                                 </FormItem>

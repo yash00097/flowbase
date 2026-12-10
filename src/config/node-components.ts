@@ -9,6 +9,8 @@ import { DiscordNode } from "@/features/executions/components/discord/node";
 import { GeminiNode } from "@/features/executions/components/gemini/node";
 import { HttpRequestNode } from "@/features/executions/components/http-request/node";
 import { OpenAiNode } from "@/features/executions/components/openai/node";
+import { GoogleChatNode } from "@/features/executions/components/google-chat/node";
+import { MattermostNode } from "@/features/executions/components/mattermost/node";
 import { SlackNode } from "@/features/executions/components/slack/node";
 import { TelegramNode } from "@/features/executions/components/telegram/node";
 import { WhatsappNode } from "@/features/executions/components/whatsapp/node";
@@ -34,6 +36,8 @@ export const nodeComponents = {
     [NodeType.WHATSAPP]: WhatsappNode,
     [NodeType.SLACK]: SlackNode,
     [NodeType.TELEGRAM]: TelegramNode,
+    [NodeType.GOOGLE_CHAT]: GoogleChatNode,
+    [NodeType.MATTERMOST]: MattermostNode,
     [NodeType.WEBHOOK_TRIGGER]: webhookTriggerNode,
     [NodeType.IF]: IfNode,
     [NodeType.GMAIL_TRIGGER]: GmailTriggerNode,
