@@ -10,6 +10,7 @@ import { DISCORD_CHANNEL_NAME } from "@/inngest/channels/discord";
 
 type DiscordNodeData = {
     variableName?: string;
+    credentialId?: string;
     webhookUrl?: string;
     content?: string;
     username?: string;
@@ -41,6 +42,7 @@ export const DiscordNode = memo((props: NodeProps<DiscordNodeType>) => {
             data: {
               ...node.data,
               ...values,
+              webhookUrl: undefined,
             },
           };
         }
@@ -63,6 +65,7 @@ export const DiscordNode = memo((props: NodeProps<DiscordNodeType>) => {
           onOpenChange={setDialogOpen}
           onSubmit={handleSubmit}
           defaultValues={nodeData}
+          legacyWebhookUrl={nodeData.webhookUrl}
         />
         <BaseExecutionNode
             {...props}

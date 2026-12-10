@@ -10,6 +10,7 @@ import { SLACK_CHANNEL_NAME } from "@/inngest/channels/slack";
 
 type SlackNodeData = {
     variableName?: string;
+    credentialId?: string;
     webhookUrl?: string;
     content?: string;
 };
@@ -40,6 +41,7 @@ export const SlackNode = memo((props: NodeProps<SlackNodeType>) => {
             data: {
               ...node.data,
               ...values,
+              webhookUrl: undefined,
             },
           };
         }
@@ -62,6 +64,7 @@ export const SlackNode = memo((props: NodeProps<SlackNodeType>) => {
           onOpenChange={setDialogOpen}
           onSubmit={handleSubmit}
           defaultValues={nodeData}
+          legacyWebhookUrl={nodeData.webhookUrl}
         />
         <BaseExecutionNode
             {...props}

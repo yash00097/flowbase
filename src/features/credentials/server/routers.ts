@@ -4,6 +4,8 @@ import z from "zod";
 import { PAGINATION } from "@/config/constants";
 import { CredentialType } from "@/generated/prisma";
 import { encrypt } from "@/lib/encryption";
+import { TRPCError } from "@trpc/server";
+import { CREDENTIAL_TYPES } from "../lib/credential-types";
 
 export const credentialsRouter = createTRPCRouter({
     create: protectedProcedure
@@ -11,11 +13,14 @@ export const credentialsRouter = createTRPCRouter({
             z.object({
                 name: z.string().min(1, "Name is required"),
                 type: z.enum(CredentialType),
-                value: z.string().min(1, "Value is required")
+                value: z.string().trim().min(1, "Value is required")
             })
         )
         .mutation(({ ctx, input }) => {
             const { name, type, value } = input;
+
+            const message = CREDENTIAL_TYPES[type].validateValue?.(value);
+            if (message) throw new TRPCError({ code: "BAD_REQUEST", message });
 
             return prisma.credential.create({
                 data: {
@@ -51,10 +56,15 @@ export const credentialsRouter = createTRPCRouter({
             const where = { id, userId: ctx.auth.user.id };
             const existing = await prisma.credential.findUniqueOrThrow({
                 where,
-                select: { value: true },
+                select: { value: true, type: true },
             });
             // A stale form may send back the stored ciphertext; re-encrypting it would corrupt the secret.
             const hasNewValue = value !== undefined && value !== existing.value;
+
+            if (hasNewValue) {
+                const message = CREDENTIAL_TYPES[existing.type].validateValue?.(value);
+                if (message) throw new TRPCError({ code: "BAD_REQUEST", message });
+            }
 
             return prisma.credential.update({
                 where,
@@ -144,6 +154,7 @@ export const credentialsRouter = createTRPCRouter({
                     type, 
                     userId: ctx.auth.user.id 
                 },
+                select: { id: true, name: true, type: true },
                 orderBy: {
                     updatedAt: "desc",
                 },

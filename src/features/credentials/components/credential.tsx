@@ -54,6 +54,10 @@ const createFormSchema = (isEdit: boolean) =>
                     message: `${CREDENTIAL_TYPES[type].valueLabel} is required`,
                 });
             }
+            const message = value.trim() ? CREDENTIAL_TYPES[type].validateValue?.(value) : null;
+            if (message) {
+                ctx.addIssue({ code: "custom", path: ["value"], message });
+            }
         });
 
 type FormValues = z.infer<ReturnType<typeof createFormSchema>>;

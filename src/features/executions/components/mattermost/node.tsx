@@ -10,6 +10,7 @@ import { MattermostDialog, type MattermostFormValues } from "./dialog";
 
 type MattermostNodeData = {
   variableName?: string;
+  credentialId?: string;
   webhookUrl?: string;
   content?: string;
 };
@@ -39,6 +40,7 @@ export const MattermostNode = memo((props: NodeProps<MattermostNodeType>) => {
             data: {
               ...node.data,
               ...values,
+              webhookUrl: undefined,
             },
           };
         }
@@ -60,6 +62,7 @@ export const MattermostNode = memo((props: NodeProps<MattermostNodeType>) => {
         onOpenChange={setDialogOpen}
         onSubmit={handleSubmit}
         defaultValues={nodeData}
+        legacyWebhookUrl={nodeData.webhookUrl}
       />
       <BaseExecutionNode
         {...props}

@@ -1,8 +1,10 @@
 import Handlebars from "handlebars";
 import { decode } from "html-entities";
 import { NonRetriableError } from "inngest";
-import ky from "ky";
+import { postWebhook } from "@/features/executions/lib/post-webhook";
+import { resolveWebhookUrl } from "@/features/executions/lib/resolve-webhook-url";
 import type { NodeExecutor } from "@/features/executions/types";
+import { CredentialType } from "@/generated/prisma";
 import { mattermostChannel } from "@/inngest/channels/mattermost";
 
 Handlebars.registerHelper("json", (context) => {
@@ -13,6 +15,7 @@ Handlebars.registerHelper("json", (context) => {
 
 type MattermostData = {
   variableName?: string;
+  credentialId?: string;
   webhookUrl?: string;
   content?: string;
 };
@@ -20,6 +23,7 @@ type MattermostData = {
 export const mattermostExecutor: NodeExecutor<MattermostData> = async ({
   data,
   nodeId,
+  userId,
   context,
   step,
   publish,
@@ -45,21 +49,30 @@ export const mattermostExecutor: NodeExecutor<MattermostData> = async ({
   const content = decode(rawContent);
 
   try {
-    const result = await step.run("mattermost-webhook", async () => {
-      if (!data.webhookUrl) {
-        await publish(
+    const url = await resolveWebhookUrl({
+      credentialId: data.credentialId,
+      legacyUrl: data.webhookUrl,
+      type: CredentialType.MATTERMOST,
+      userId,
+      step,
+      nodeName: "Mattermost",
+      onError: () =>
+        publish(
           mattermostChannel().status({
             nodeId,
             status: "error",
           }),
-        );
-        throw new NonRetriableError("Mattermost node: Webhook URL is missing");
-      }
+        ),
+    });
 
-      await ky.post(data.webhookUrl, {
+    const result = await step.run("mattermost-webhook", async () => {
+      await postWebhook({
+        url,
         json: {
           text: content.slice(0, 16383),
         },
+        nodeName: "Mattermost",
+        blockPrivateHosts: true,
       });
 
       if (!data.variableName) {

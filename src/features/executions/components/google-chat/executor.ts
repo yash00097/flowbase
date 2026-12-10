@@ -1,8 +1,10 @@
 import Handlebars from "handlebars";
 import { decode } from "html-entities";
 import { NonRetriableError } from "inngest";
-import ky from "ky";
+import { postWebhook } from "@/features/executions/lib/post-webhook";
+import { resolveWebhookUrl } from "@/features/executions/lib/resolve-webhook-url";
 import type { NodeExecutor } from "@/features/executions/types";
+import { CredentialType } from "@/generated/prisma";
 import { googleChatChannel } from "@/inngest/channels/google-chat";
 
 Handlebars.registerHelper("json", (context) => {
@@ -13,6 +15,7 @@ Handlebars.registerHelper("json", (context) => {
 
 type GoogleChatData = {
   variableName?: string;
+  credentialId?: string;
   webhookUrl?: string;
   content?: string;
 };
@@ -20,6 +23,7 @@ type GoogleChatData = {
 export const googleChatExecutor: NodeExecutor<GoogleChatData> = async ({
   data,
   nodeId,
+  userId,
   context,
   step,
   publish,
@@ -45,21 +49,29 @@ export const googleChatExecutor: NodeExecutor<GoogleChatData> = async ({
   const content = decode(rawContent);
 
   try {
-    const result = await step.run("google-chat-webhook", async () => {
-      if (!data.webhookUrl) {
-        await publish(
+    const url = await resolveWebhookUrl({
+      credentialId: data.credentialId,
+      legacyUrl: data.webhookUrl,
+      type: CredentialType.GOOGLE_CHAT,
+      userId,
+      step,
+      nodeName: "Google Chat",
+      onError: () =>
+        publish(
           googleChatChannel().status({
             nodeId,
             status: "error",
           }),
-        );
-        throw new NonRetriableError("Google Chat node: Webhook URL is missing");
-      }
+        ),
+    });
 
-      await ky.post(data.webhookUrl, {
+    const result = await step.run("google-chat-webhook", async () => {
+      await postWebhook({
+        url,
         json: {
           text: content.slice(0, 4096),
         },
+        nodeName: "Google Chat",
       });
 
       if (!data.variableName) {

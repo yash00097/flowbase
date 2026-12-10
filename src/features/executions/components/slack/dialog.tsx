@@ -24,6 +24,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { WebhookCredentialField } from "@/features/executions/components/webhook-credential-field";
+import { CredentialType } from "@/generated/prisma";
 
 
 
@@ -38,7 +40,7 @@ const formSchema = z.object({
         .string()
         .min(1, { message: "Message content is required" })
         .max(40000, { message: "Slack messages cannot be longer than 40,000 characters" }),
-    webhookUrl: z.string().min(1, { message: "Webhook URL is required" }),
+    credentialId: z.string().min(1, { message: "Credential is required" }),
 });
 
 export type SlackFormValues = z.infer<typeof formSchema>
@@ -47,6 +49,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onSubmit: (value: SlackFormValues) => void;
   defaultValues?: Partial<SlackFormValues>;
+  legacyWebhookUrl?: string;
 }
 
 export const SlackDialog = ({ 
@@ -54,6 +57,7 @@ export const SlackDialog = ({
     onOpenChange, 
     onSubmit, 
     defaultValues = {},
+    legacyWebhookUrl,
 }: Props) => {
 
     const form = useForm<SlackFormValues>({
@@ -61,7 +65,7 @@ export const SlackDialog = ({
         defaultValues: {
             variableName: defaultValues.variableName || "",
             content: defaultValues.content || "",
-            webhookUrl: defaultValues.webhookUrl || "",
+            credentialId: defaultValues.credentialId || "",
         }
     });
 
@@ -71,7 +75,7 @@ export const SlackDialog = ({
         form.reset({
             variableName: defaultValues.variableName || "",
             content: defaultValues.content || "",
-            webhookUrl: defaultValues.webhookUrl || "",
+            credentialId: defaultValues.credentialId || "",
         });
     }
     }, [open, defaultValues, form]);
@@ -116,28 +120,10 @@ export const SlackDialog = ({
                                 </FormItem>
                             )}
                         />
-                        <FormField
+                        <WebhookCredentialField
                             control={form.control}
-                            name="webhookUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Webhook URL</FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="https://hooks.slack.com/services/..."
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                        <FormDescription>
-                                            Get this from Slack: Workspace Settings → Workflows → Webhooks
-                                        </FormDescription>
-                                        <FormDescription>
-                                            Make sure the "key" is "content"
-                                        </FormDescription>
-                                      
-                                    <FormMessage />
-                                </FormItem>
-                            )}
+                            type={CredentialType.SLACK}
+                            legacyWebhookUrl={legacyWebhookUrl}
                         />
                         <FormField
                             control={form.control}
@@ -153,7 +139,7 @@ export const SlackDialog = ({
                                         />
                                     </FormControl>
                                     <FormDescription>
-                                       The message to send. Use {"{{variables}}"} for simple values or {"{{json variable}}"} to stringify objects.
+                                       The message to send. Use {"{{variables}}"} for simple values or {"{{json variable}}"} to stringify objects. For Workflow Builder webhooks, name the webhook variable "content".
                                     </FormDescription>
                                     <FormMessage />
                                 </FormItem>

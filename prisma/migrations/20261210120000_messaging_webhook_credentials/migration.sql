@@ -1,0 +1,5 @@
+-- AlterEnum
+ALTER TYPE "CredentialType" ADD VALUE 'DISCORD';
+ALTER TYPE "CredentialType" ADD VALUE 'SLACK';
+ALTER TYPE "CredentialType" ADD VALUE 'GOOGLE_CHAT';
+ALTER TYPE "CredentialType" ADD VALUE 'MATTERMOST';

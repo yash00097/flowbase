@@ -12,6 +12,7 @@ export type CredentialTypeConfig = {
   valuePlaceholder: string;
   defaultName: string;
   docs?: { url: string; text: string };
+  validateValue?: (value: string) => string | null;
 };
 
 const aiKey = (
@@ -31,6 +32,47 @@ const aiKey = (
   defaultName,
   docs,
 });
+
+const messagingWebhook = (
+  type: CredentialType,
+  label: string,
+  logo: string,
+  valuePlaceholder: string,
+  docs: CredentialTypeConfig["docs"],
+  isValidUrl: (url: URL) => boolean,
+): CredentialTypeConfig => ({
+  type,
+  category: "messaging",
+  label,
+  logo,
+  valueLabel: "Webhook URL",
+  valuePlaceholder,
+  defaultName: `${label} webhook`,
+  docs,
+  validateValue: (value) => {
+    let url: URL;
+    try {
+      url = new URL(value.trim());
+    } catch {
+      return "Enter a valid URL";
+    }
+    if (url.protocol !== "https:") return "Webhook URL must use https";
+    if (url.username || url.password) return "Enter a valid URL";
+    return isValidUrl(url)
+      ? null
+      : `This doesn't look like a ${label} webhook URL`;
+  },
+});
+
+const DISCORD_HOSTS = new Set([
+  "discord.com",
+  "discordapp.com",
+  "ptb.discord.com",
+  "canary.discord.com",
+]);
+const SLACK_HOSTS = new Set(["hooks.slack.com"]);
+const GOOGLE_CHAT_HOSTS = new Set(["chat.googleapis.com"]);
+const SLACK_PATH_PREFIXES = ["/services/", "/triggers/", "/workflows/"];
 
 // Record<CredentialType, ...> makes tsc fail when a new enum value has no entry.
 export const CREDENTIAL_TYPES: Record<CredentialType, CredentialTypeConfig> = {
@@ -127,6 +169,56 @@ export const CREDENTIAL_TYPES: Record<CredentialType, CredentialTypeConfig> = {
       text: "Get a bot token from @BotFather",
     },
   },
+  DISCORD: messagingWebhook(
+    CredentialType.DISCORD,
+    "Discord",
+    "/logos/discord.svg",
+    "https://discord.com/api/webhooks/...",
+    {
+      url: "https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks",
+      text: "Create a Discord webhook",
+    },
+    ({ hostname, pathname }) =>
+      DISCORD_HOSTS.has(hostname) &&
+      /^\/api\/(v\d+\/)?webhooks\//.test(pathname),
+  ),
+  SLACK: messagingWebhook(
+    CredentialType.SLACK,
+    "Slack",
+    "/logos/slack.svg",
+    "https://hooks.slack.com/services/...",
+    {
+      url: "https://api.slack.com/messaging/webhooks",
+      text: "Create a Slack incoming webhook",
+    },
+    ({ hostname, pathname }) =>
+      SLACK_HOSTS.has(hostname) &&
+      SLACK_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix)),
+  ),
+  GOOGLE_CHAT: messagingWebhook(
+    CredentialType.GOOGLE_CHAT,
+    "Google Chat",
+    "/logos/google-chat.svg",
+    "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+    {
+      url: "https://developers.google.com/workspace/chat/quickstart/webhooks",
+      text: "Create a Google Chat webhook",
+    },
+    ({ hostname, pathname }) =>
+      GOOGLE_CHAT_HOSTS.has(hostname) && pathname.startsWith("/v1/spaces/"),
+  ),
+  MATTERMOST: messagingWebhook(
+    CredentialType.MATTERMOST,
+    "Mattermost",
+    "/logos/mattermost.svg",
+    "https://your-mattermost-server.com/hooks/...",
+    {
+      url: "https://developers.mattermost.com/integrate/webhooks/incoming/",
+      text: "Create a Mattermost incoming webhook",
+    },
+    // Self-hosted, so any host is allowed here; the SSRF guard runs server-side in public-host.ts.
+    ({ pathname }) => pathname.includes("/hooks/"),
+  ),
 };
 
 export const CREDENTIAL_TYPE_ORDER: readonly CredentialType[] = [
@@ -139,6 +231,10 @@ export const CREDENTIAL_TYPE_ORDER: readonly CredentialType[] = [
   CredentialType.QWEN,
   CredentialType.META,
   CredentialType.TELEGRAM,
+  CredentialType.DISCORD,
+  CredentialType.SLACK,
+  CredentialType.GOOGLE_CHAT,
+  CredentialType.MATTERMOST,
 ];
 
 export const CREDENTIAL_CATEGORIES: readonly {
