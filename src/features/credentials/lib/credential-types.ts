@@ -57,6 +57,7 @@ const messagingWebhook = (
       return "Enter a valid URL";
     }
     if (url.protocol !== "https:") return "Webhook URL must use https";
+    if (url.username || url.password) return "Enter a valid URL";
     return isValidUrl(url)
       ? null
       : `This doesn't look like a ${label} webhook URL`;
@@ -215,6 +216,7 @@ export const CREDENTIAL_TYPES: Record<CredentialType, CredentialTypeConfig> = {
       url: "https://developers.mattermost.com/integrate/webhooks/incoming/",
       text: "Create a Mattermost incoming webhook",
     },
+    // Self-hosted, so any host is allowed here; the SSRF guard runs server-side in public-host.ts.
     ({ pathname }) => pathname.includes("/hooks/"),
   ),
 };

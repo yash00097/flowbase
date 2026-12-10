@@ -154,6 +154,7 @@ export const credentialsRouter = createTRPCRouter({
                     type, 
                     userId: ctx.auth.user.id 
                 },
+                select: { id: true, name: true, type: true },
                 orderBy: {
                     updatedAt: "desc",
                 },
