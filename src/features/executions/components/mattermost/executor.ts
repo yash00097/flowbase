@@ -48,23 +48,23 @@ export const mattermostExecutor: NodeExecutor<MattermostData> = async ({
   const rawContent = Handlebars.compile(data.content)(context);
   const content = decode(rawContent);
 
-  const url = await resolveWebhookUrl({
-    credentialId: data.credentialId,
-    legacyUrl: data.webhookUrl,
-    type: CredentialType.MATTERMOST,
-    userId,
-    step,
-    nodeName: "Mattermost",
-    onError: () =>
-      publish(
-        mattermostChannel().status({
-          nodeId,
-          status: "error",
-        }),
-      ),
-  });
-
   try {
+    const url = await resolveWebhookUrl({
+      credentialId: data.credentialId,
+      legacyUrl: data.webhookUrl,
+      type: CredentialType.MATTERMOST,
+      userId,
+      step,
+      nodeName: "Mattermost",
+      onError: () =>
+        publish(
+          mattermostChannel().status({
+            nodeId,
+            status: "error",
+          }),
+        ),
+    });
+
     const result = await step.run("mattermost-webhook", async () => {
       await postWebhook({
         url,

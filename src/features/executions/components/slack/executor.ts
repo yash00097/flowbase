@@ -48,23 +48,23 @@ export const slackExecutor: NodeExecutor<SlackData> = async ({
   const rawContent = Handlebars.compile(data.content)(context);
   const content = decode(rawContent);
 
-  const url = await resolveWebhookUrl({
-    credentialId: data.credentialId,
-    legacyUrl: data.webhookUrl,
-    type: CredentialType.SLACK,
-    userId,
-    step,
-    nodeName: "Slack",
-    onError: () =>
-      publish(
-        slackChannel().status({
-          nodeId,
-          status: "error",
-        }),
-      ),
-  });
-
   try {
+    const url = await resolveWebhookUrl({
+      credentialId: data.credentialId,
+      legacyUrl: data.webhookUrl,
+      type: CredentialType.SLACK,
+      userId,
+      step,
+      nodeName: "Slack",
+      onError: () =>
+        publish(
+          slackChannel().status({
+            nodeId,
+            status: "error",
+          }),
+        ),
+    });
+
     const result = await step.run("slack-webhook", async () => {
       await postWebhook({
         url,

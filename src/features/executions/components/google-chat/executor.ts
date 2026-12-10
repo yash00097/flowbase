@@ -48,23 +48,23 @@ export const googleChatExecutor: NodeExecutor<GoogleChatData> = async ({
   const rawContent = Handlebars.compile(data.content)(context);
   const content = decode(rawContent);
 
-  const url = await resolveWebhookUrl({
-    credentialId: data.credentialId,
-    legacyUrl: data.webhookUrl,
-    type: CredentialType.GOOGLE_CHAT,
-    userId,
-    step,
-    nodeName: "Google Chat",
-    onError: () =>
-      publish(
-        googleChatChannel().status({
-          nodeId,
-          status: "error",
-        }),
-      ),
-  });
-
   try {
+    const url = await resolveWebhookUrl({
+      credentialId: data.credentialId,
+      legacyUrl: data.webhookUrl,
+      type: CredentialType.GOOGLE_CHAT,
+      userId,
+      step,
+      nodeName: "Google Chat",
+      onError: () =>
+        publish(
+          googleChatChannel().status({
+            nodeId,
+            status: "error",
+          }),
+        ),
+    });
+
     const result = await step.run("google-chat-webhook", async () => {
       await postWebhook({
         url,

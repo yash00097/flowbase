@@ -52,23 +52,23 @@ export const discordExecutor: NodeExecutor<DiscordData> = async ({
     ? decode(Handlebars.compile(data.username)(context))
     : undefined;
 
-  const url = await resolveWebhookUrl({
-    credentialId: data.credentialId,
-    legacyUrl: data.webhookUrl,
-    type: CredentialType.DISCORD,
-    userId,
-    step,
-    nodeName: "Discord",
-    onError: () =>
-      publish(
-        discordChannel().status({
-          nodeId,
-          status: "error",
-        }),
-      ),
-  });
-
   try {
+    const url = await resolveWebhookUrl({
+      credentialId: data.credentialId,
+      legacyUrl: data.webhookUrl,
+      type: CredentialType.DISCORD,
+      userId,
+      step,
+      nodeName: "Discord",
+      onError: () =>
+        publish(
+          discordChannel().status({
+            nodeId,
+            status: "error",
+          }),
+        ),
+    });
+
     const result = await step.run("discord-webhook", async () => {
       await postWebhook({
         url,
