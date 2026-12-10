@@ -10,6 +10,7 @@ import { GoogleChatDialog, type GoogleChatFormValues } from "./dialog";
 
 type GoogleChatNodeData = {
   variableName?: string;
+  credentialId?: string;
   webhookUrl?: string;
   content?: string;
 };
@@ -39,6 +40,7 @@ export const GoogleChatNode = memo((props: NodeProps<GoogleChatNodeType>) => {
             data: {
               ...node.data,
               ...values,
+              webhookUrl: undefined,
             },
           };
         }
@@ -60,6 +62,7 @@ export const GoogleChatNode = memo((props: NodeProps<GoogleChatNodeType>) => {
         onOpenChange={setDialogOpen}
         onSubmit={handleSubmit}
         defaultValues={nodeData}
+        legacyWebhookUrl={nodeData.webhookUrl}
       />
       <BaseExecutionNode
         {...props}

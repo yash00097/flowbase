@@ -3,7 +3,9 @@ import { decode } from "html-entities";
 import { NonRetriableError } from "inngest";
 import Handlebars from "handlebars";
 import { slackChannel } from "@/inngest/channels/slack";
-import ky from "ky";
+import { CredentialType } from "@/generated/prisma";
+import { postWebhook } from "@/features/executions/lib/post-webhook";
+import { resolveWebhookUrl } from "@/features/executions/lib/resolve-webhook-url";
 
 Handlebars.registerHelper("json", (context) => {
   const jsonString = JSON.stringify(context, null, 2);
@@ -13,6 +15,7 @@ Handlebars.registerHelper("json", (context) => {
 
 type SlackData = {
   variableName?: string;
+  credentialId?: string;
   webhookUrl?: string;
   content?: string;
 }
@@ -20,6 +23,7 @@ type SlackData = {
 export const slackExecutor: NodeExecutor<SlackData> = async ({
   data,
   nodeId,
+  userId,
   context,
   step,
   publish,
@@ -44,22 +48,30 @@ export const slackExecutor: NodeExecutor<SlackData> = async ({
   const rawContent = Handlebars.compile(data.content)(context);
   const content = decode(rawContent);
 
+  const url = await resolveWebhookUrl({
+    credentialId: data.credentialId,
+    legacyUrl: data.webhookUrl,
+    type: CredentialType.SLACK,
+    userId,
+    step,
+    nodeName: "Slack",
+    onError: () =>
+      publish(
+        slackChannel().status({
+          nodeId,
+          status: "error",
+        }),
+      ),
+  });
+
   try {
     const result = await step.run("slack-webhook", async () => {
-      if (!data.webhookUrl) {
-        await publish(
-          slackChannel().status({
-            nodeId,
-            status: "error",
-          })
-        );
-        throw new NonRetriableError("Slack node: Webhook URL is missing");
-      }
-
-      await ky.post(data.webhookUrl, {
+      await postWebhook({
+        url,
         json: {
           content: content.slice(0, 40000),
         },
+        nodeName: "Slack",
       });
 
       if (!data.variableName) {

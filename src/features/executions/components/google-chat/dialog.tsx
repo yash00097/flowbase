@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { WebhookCredentialField } from "@/features/executions/components/webhook-credential-field";
+import { CredentialType } from "@/generated/prisma";
 
 const formSchema = z.object({
   variableName: z
@@ -39,7 +41,7 @@ const formSchema = z.object({
     .max(4096, {
       message: "Google Chat messages cannot be longer than 4,096 characters",
     }),
-  webhookUrl: z.string().min(1, { message: "Webhook URL is required" }),
+  credentialId: z.string().min(1, { message: "Credential is required" }),
 });
 
 export type GoogleChatFormValues = z.infer<typeof formSchema>;
@@ -48,6 +50,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onSubmit: (value: GoogleChatFormValues) => void;
   defaultValues?: Partial<GoogleChatFormValues>;
+  legacyWebhookUrl?: string;
 }
 
 export const GoogleChatDialog = ({
@@ -55,13 +58,14 @@ export const GoogleChatDialog = ({
   onOpenChange,
   onSubmit,
   defaultValues = {},
+  legacyWebhookUrl,
 }: Props) => {
   const form = useForm<GoogleChatFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       variableName: defaultValues.variableName || "",
       content: defaultValues.content || "",
-      webhookUrl: defaultValues.webhookUrl || "",
+      credentialId: defaultValues.credentialId || "",
     },
   });
 
@@ -71,7 +75,7 @@ export const GoogleChatDialog = ({
       form.reset({
         variableName: defaultValues.variableName || "",
         content: defaultValues.content || "",
-        webhookUrl: defaultValues.webhookUrl || "",
+        credentialId: defaultValues.credentialId || "",
       });
     }
   }, [open, defaultValues, form]);
@@ -114,25 +118,10 @@ export const GoogleChatDialog = ({
                 </FormItem>
               )}
             />
-            <FormField
+            <WebhookCredentialField
               control={form.control}
-              name="webhookUrl"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Webhook URL</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Get this from Google Chat: Space → Apps & integrations →
-                    Webhooks
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
+              type={CredentialType.GOOGLE_CHAT}
+              legacyWebhookUrl={legacyWebhookUrl}
             />
             <FormField
               control={form.control}

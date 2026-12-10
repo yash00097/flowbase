@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { WebhookCredentialField } from "@/features/executions/components/webhook-credential-field";
+import { CredentialType } from "@/generated/prisma";
 
 const formSchema = z.object({
   variableName: z
@@ -39,7 +41,7 @@ const formSchema = z.object({
     .max(16383, {
       message: "Mattermost messages cannot be longer than 16,383 characters",
     }),
-  webhookUrl: z.string().min(1, { message: "Webhook URL is required" }),
+  credentialId: z.string().min(1, { message: "Credential is required" }),
 });
 
 export type MattermostFormValues = z.infer<typeof formSchema>;
@@ -48,6 +50,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onSubmit: (value: MattermostFormValues) => void;
   defaultValues?: Partial<MattermostFormValues>;
+  legacyWebhookUrl?: string;
 }
 
 export const MattermostDialog = ({
@@ -55,13 +58,14 @@ export const MattermostDialog = ({
   onOpenChange,
   onSubmit,
   defaultValues = {},
+  legacyWebhookUrl,
 }: Props) => {
   const form = useForm<MattermostFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       variableName: defaultValues.variableName || "",
       content: defaultValues.content || "",
-      webhookUrl: defaultValues.webhookUrl || "",
+      credentialId: defaultValues.credentialId || "",
     },
   });
 
@@ -71,7 +75,7 @@ export const MattermostDialog = ({
       form.reset({
         variableName: defaultValues.variableName || "",
         content: defaultValues.content || "",
-        webhookUrl: defaultValues.webhookUrl || "",
+        credentialId: defaultValues.credentialId || "",
       });
     }
   }, [open, defaultValues, form]);
@@ -114,25 +118,10 @@ export const MattermostDialog = ({
                 </FormItem>
               )}
             />
-            <FormField
+            <WebhookCredentialField
               control={form.control}
-              name="webhookUrl"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Webhook URL</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="https://your-mattermost-server.com/hooks/..."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Get this from Mattermost: Integrations → Incoming Webhooks →
-                    Add Incoming Webhook
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
+              type={CredentialType.MATTERMOST}
+              legacyWebhookUrl={legacyWebhookUrl}
             />
             <FormField
               control={form.control}
