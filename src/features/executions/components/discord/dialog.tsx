@@ -24,6 +24,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { WebhookCredentialField } from "@/features/executions/components/webhook-credential-field";
+import { CredentialType } from "@/generated/prisma";
 
 
 
@@ -39,7 +41,7 @@ const formSchema = z.object({
         .string()
         .min(1, { message: "Message content is required" })
         .max(2000, { message: "Discord messages cannot be longer than 2000 characters" }),
-    webhookUrl: z.string().min(1, { message: "Webhook URL is required" }),
+    credentialId: z.string().min(1, { message: "Credential is required" }),
 });
 
 export type DiscordFormValues = z.infer<typeof formSchema>
@@ -48,6 +50,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onSubmit: (value: z.infer<typeof formSchema>) => void;
   defaultValues?: Partial<DiscordFormValues>;
+  legacyWebhookUrl?: string;
 }
 
 export const DiscordDialog = ({ 
@@ -55,6 +58,7 @@ export const DiscordDialog = ({
     onOpenChange, 
     onSubmit, 
     defaultValues = {},
+    legacyWebhookUrl,
 }: Props) => {
 
     const form = useForm<z.infer<typeof formSchema>>({
@@ -63,7 +67,7 @@ export const DiscordDialog = ({
             variableName: defaultValues.variableName || "",
             username: defaultValues.username || "",
             content: defaultValues.content || "",
-            webhookUrl: defaultValues.webhookUrl || "",
+            credentialId: defaultValues.credentialId || "",
         }
     });
 
@@ -74,7 +78,7 @@ export const DiscordDialog = ({
             variableName: defaultValues.variableName || "",
             username: defaultValues.username || "",
             content: defaultValues.content || "",
-            webhookUrl: defaultValues.webhookUrl || "",
+            credentialId: defaultValues.credentialId || "",
         });
     }
     }, [open, defaultValues, form]);
@@ -119,24 +123,10 @@ export const DiscordDialog = ({
                                 </FormItem>
                             )}
                         />
-                        <FormField
+                        <WebhookCredentialField
                             control={form.control}
-                            name="webhookUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Webhook URL</FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="https://discord.com/api/webhooks/..."
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                        <FormDescription>
-                                            Get this from Discord: Edit Channel → Integrations → Webhooks
-                                        </FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
+                            type={CredentialType.DISCORD}
+                            legacyWebhookUrl={legacyWebhookUrl}
                         />
                         <FormField
                             control={form.control}

@@ -3,7 +3,9 @@ import { decode } from "html-entities";
 import { NonRetriableError } from "inngest";
 import Handlebars from "handlebars";
 import { discordChannel } from "@/inngest/channels/discord";
-import ky from "ky";
+import { CredentialType } from "@/generated/prisma";
+import { postWebhook } from "@/features/executions/lib/post-webhook";
+import { resolveWebhookUrl } from "@/features/executions/lib/resolve-webhook-url";
 
 Handlebars.registerHelper("json", (context) => {
   const jsonString = JSON.stringify(context, null, 2);
@@ -13,6 +15,7 @@ Handlebars.registerHelper("json", (context) => {
 
 type DiscordData = {
   variableName?: string;
+  credentialId?: string;
   webhookUrl?: string;
   content?: string;
   username?: string;
@@ -21,6 +24,7 @@ type DiscordData = {
 export const discordExecutor: NodeExecutor<DiscordData> = async ({
   data,
   nodeId,
+  userId,
   context,
   step,
   publish,
@@ -48,23 +52,31 @@ export const discordExecutor: NodeExecutor<DiscordData> = async ({
     ? decode(Handlebars.compile(data.username)(context))
     : undefined;
 
+  const url = await resolveWebhookUrl({
+    credentialId: data.credentialId,
+    legacyUrl: data.webhookUrl,
+    type: CredentialType.DISCORD,
+    userId,
+    step,
+    nodeName: "Discord",
+    onError: () =>
+      publish(
+        discordChannel().status({
+          nodeId,
+          status: "error",
+        }),
+      ),
+  });
+
   try {
     const result = await step.run("discord-webhook", async () => {
-      if (!data.webhookUrl) {
-        await publish(
-          discordChannel().status({
-            nodeId,
-            status: "error",
-          })
-        );
-        throw new NonRetriableError("Discord node: Webhook URL is missing");
-      }
-
-      await ky.post(data.webhookUrl, {
+      await postWebhook({
+        url,
         json: {
           content: content.slice(0, 2000), // Discord's max message length
           username,
         },
+        nodeName: "Discord",
       });
 
       if (!data.variableName) {
