@@ -8,6 +8,7 @@
     "start": "next start",
     "ngrok:dev": "dotenv -- ngrok http --url=$NGROK_URL 3000",
     "lint": "biome check",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "format": "biome format --write"
   },
   "dependencies": {
