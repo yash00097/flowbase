@@ -180,14 +180,31 @@ const executionNodeGroups: NodeTypeGroup[] = [
   },
 ];
 
-const flowControlNodes: NodeTypeOption[] = [
-    {
-        type: NodeType.IF,
-        label: "If Logic",
-        description: "Route workflow execution using true and false condition branches.",
-        icon: "/logos/if.svg",
-    },
-];
+const conditionNodeGroup: NodeTypeGroup = {
+    value: "conditions",
+    label: "Conditions",
+    description: "Branch, filter and route your workflow.",
+    nodes: [
+        {
+            type: NodeType.IF,
+            label: "If Logic",
+            description: "Route workflow execution using true and false condition branches.",
+            icon: "/logos/if.svg",
+        },
+        {
+            type: NodeType.FILTER,
+            label: "Filter",
+            description: "Continue only when conditions match.",
+            icon: "/logos/filter.svg",
+        },
+        {
+            type: NodeType.SWITCH,
+            label: "Switch",
+            description: "Route to one of many outputs by rules.",
+            icon: "/logos/switch.svg",
+        },
+    ],
+};
 
 function NodeOptionRow({
     nodeType,
@@ -248,10 +265,13 @@ export function NodeSelector({ open, onOpenChange, children }: NodeSelectorProps
         [q]
     );
 
-    const filteredFlowControlNodes = useMemo(
-        () => flowControlNodes.filter(n =>
-            n.label.toLowerCase().includes(q) || n.description.toLowerCase().includes(q)
-        ),
+    const filteredConditionGroup = useMemo(
+        () => ({
+            ...conditionNodeGroup,
+            nodes: conditionNodeGroup.nodes.filter(n =>
+                n.label.toLowerCase().includes(q) || n.description.toLowerCase().includes(q)
+            ),
+        }),
         [q]
     );
 
@@ -360,19 +380,39 @@ export function NodeSelector({ open, onOpenChange, children }: NodeSelectorProps
                         ))}
                     </div>
                 )}
-                {filteredTriggerNodes.length > 0 && filteredFlowControlNodes.length > 0 && <Separator />}
-                {filteredFlowControlNodes.length > 0 && (
-                    <div>
-                        {filteredFlowControlNodes.map((nodeType) => (
-                            <NodeOptionRow
-                                key={nodeType.type}
-                                nodeType={nodeType}
-                                onSelect={handleNodeSelect}
-                            />
-                        ))}
-                    </div>
+                {filteredTriggerNodes.length > 0 && filteredConditionGroup.nodes.length > 0 && <Separator />}
+                {filteredConditionGroup.nodes.length > 0 && (
+                    <Accordion type="multiple" className="w-full">
+                        <AccordionItem
+                            value={filteredConditionGroup.value}
+                            className="border-b-0"
+                        >
+                            <AccordionTrigger className="border-l-2 border-transparent px-4 py-5 hover:border-l-primary hover:bg-muted/40 hover:no-underline">
+                                <div className="flex flex-col items-start text-left">
+                                    <span className="text-sm font-medium">
+                                        {filteredConditionGroup.label}
+                                    </span>
+                                    <span className="text-xs font-normal text-muted-foreground">
+                                        {filteredConditionGroup.description}
+                                    </span>
+                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="pb-0">
+                                <div className="ml-6 border-l border-border/60">
+                                    {filteredConditionGroup.nodes.map((nodeType) => (
+                                        <NodeOptionRow
+                                            key={nodeType.type}
+                                            nodeType={nodeType}
+                                            onSelect={handleNodeSelect}
+                                            nested
+                                        />
+                                    ))}
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
                 )}
-                {(filteredFlowControlNodes.length > 0 || filteredTriggerNodes.length > 0) &&
+                {(filteredConditionGroup.nodes.length > 0 || filteredTriggerNodes.length > 0) &&
                     (filteredExecutionNodes.length > 0 || filteredExecutionNodeGroups.length > 0) && (
                         <Separator />
                     )}
@@ -420,7 +460,7 @@ export function NodeSelector({ open, onOpenChange, children }: NodeSelectorProps
                     </div>
                 )}
                 {filteredTriggerNodes.length === 0 &&
-                    filteredFlowControlNodes.length === 0 &&
+                    filteredConditionGroup.nodes.length === 0 &&
                     filteredExecutionNodes.length === 0 &&
                     filteredExecutionNodeGroups.length === 0 && (
                         <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">

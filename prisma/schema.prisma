@@ -160,6 +160,8 @@ enum NodeType {
   META
   GOOGLE_CHAT
   MATTERMOST
+  FILTER
+  SWITCH
 }
 
 model Node{

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    :root { --fb-logo: #1f2937; }
+    @media (prefers-color-scheme: dark) { :root { --fb-logo: #e5e5ea; } }
+    svg { color: var(--fb-logo); }
+    .fb-fill { fill: currentColor; }
+    .fb-stroke { stroke: currentColor; }
+  </style>
+  <circle class="fb-fill" cx="4" cy="12" r="2"/>
+  <circle class="fb-fill" cx="20" cy="5" r="2"/>
+  <circle class="fb-fill" cx="20" cy="12" r="2"/>
+  <circle class="fb-fill" cx="20" cy="19" r="2"/>
+  <path class="fb-stroke" d="M6 12h12"/>
+  <path class="fb-stroke" d="M9 12c2 0 3-1 4-3l1-2c.5-1 1.5-2 3-2h1"/>
+  <path class="fb-stroke" d="M9 12c2 0 3 1 4 3l1 2c.5 1 1.5 2 3 2h1"/>
+</svg>
