@@ -1,74 +1,36 @@
 import type { NodeExecutor } from "@/features/executions/types";
-import { decode } from "html-entities";
-import { NonRetriableError } from "inngest";
-import Handlebars from "handlebars";
 import { ifChannel } from "@/inngest/channels/if";
+import { parseNodeData, runConditionStep } from "../../lib/condition-executor";
+import {
+  ConditionTypeError,
+  evaluateGroup,
+} from "../../lib/conditions/evaluate";
+import { ifConditionsDataSchema } from "../../lib/conditions/schema";
+import { IF_FALSE_HANDLE, IF_TRUE_HANDLE } from "../../lib/handles";
 
-Handlebars.registerHelper("json", (context) => {
-  const jsonString = JSON.stringify(context, null, 2);
-  return new Handlebars.SafeString(jsonString);
-});
-
-type IfData = {
-  condition?: string;
-};
-
-export const ifExecutor: NodeExecutor<IfData> = async ({
+export const ifExecutor: NodeExecutor = async ({
   data,
   nodeId,
   context,
-  step,
   publish,
 }) => {
-  await publish(
-    ifChannel().status({
-      nodeId,
-      status: "loading",
-    }),
+  const activeHandle = await runConditionStep(
+    "If node",
+    (status) => publish(ifChannel().status({ nodeId, status })),
+    () => {
+      // Legacy `condition` strings were eval'd as JS; they are never executed now.
+      if (data.conditions == null) {
+        throw new ConditionTypeError(
+          data.condition
+            ? "this condition uses the old expression format. Open the node and rebuild it with the condition builder."
+            : "no conditions configured",
+        );
+      }
+      const { conditions } = parseNodeData(ifConditionsDataSchema, data);
+      return evaluateGroup(conditions, context)
+        ? IF_TRUE_HANDLE
+        : IF_FALSE_HANDLE;
+    },
   );
-
-  if (!data.condition) {
-    await publish(
-      ifChannel().status({
-        nodeId,
-        status: "error",
-      }),
-    );
-    throw new NonRetriableError("If node: Condition is missing");
-  }
-
-  // Resolve any {{variables}} in the condition string against the current context
-  const rawCondition = Handlebars.compile(data.condition)(context);
-  const evaluatedExpression = decode(rawCondition);
-
-  try {
-    const result = await step.run("if-condition-evaluation", async () => {
-      // eslint-disable-next-line no-new-func
-      const conditionResult = new Function(
-        '"use strict"; return (' + evaluatedExpression + ")",
-      )() as unknown;
-
-      const activeHandle = conditionResult ? "source-true" : "source-false";
-      return { context, activeHandle };
-    });
-
-    await publish(
-      ifChannel().status({
-        nodeId,
-        status: "success",
-      }),
-    );
-
-    return result;
-  } catch (error) {
-    await publish(
-      ifChannel().status({
-        nodeId,
-        status: "error",
-      }),
-    );
-    throw new NonRetriableError(
-      `If node evaluation failed: ${error instanceof Error ? error.message : "Unknown error"}`,
-    );
-  }
+  return { context, activeHandle };
 };

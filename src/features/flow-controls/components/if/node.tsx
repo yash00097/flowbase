@@ -1,76 +1,71 @@
 "use client";
 
-import { Node, NodeProps, useReactFlow } from "@xyflow/react";
-import { memo, useState } from "react";
-import { BaseFlowControlNode } from "../base-flow-control-node";
-import { IfDialog, IfFormValues } from "./dialog";
+import { type Node, type NodeProps, useReactFlow } from "@xyflow/react";
+import { memo, useCallback, useState } from "react";
 import { useNodeStatus } from "@/features/executions/hooks/use-node-status";
-import { fetchIfRealtimeToken } from "./actions";
 import { IF_CHANNEL_NAME } from "@/inngest/channels/if";
+import type { ConditionGroup } from "../../lib/conditions/schema";
+import { describeConditions, LEGACY_IF_DESCRIPTION } from "../../lib/describe";
+import { BaseFlowControlNode } from "../base-flow-control-node";
+import { fetchIfRealtimeToken } from "./actions";
+import { IfDialog, type IfFormValues } from "./dialog";
 
 type IfNodeData = {
-    condition?: string;
+  condition?: string;
+  conditions?: ConditionGroup;
 };
 
 type IfNodeType = Node<IfNodeData>;
 
-export const IfNode = memo((props: NodeProps<IfNodeType>) => {
+const describeIf = ({ condition, conditions }: IfNodeData = {}) =>
+  !conditions && condition
+    ? LEGACY_IF_DESCRIPTION
+    : describeConditions(conditions);
 
+export const IfNode = memo((props: NodeProps<IfNodeType>) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const { setNodes } = useReactFlow();
 
-  const NodeStatus = useNodeStatus({
+  const status = useNodeStatus({
     nodeId: props.id,
     channel: IF_CHANNEL_NAME,
     topic: "status",
     refreshToken: fetchIfRealtimeToken,
   });
 
-  const handleOpenSettings = () => {
-    setDialogOpen(true);
-  }
+  const handleOpenSettings = useCallback(() => setDialogOpen(true), []);
 
-  const handleSubmit = (values: IfFormValues) => {
-    setNodes((nodes) =>
-      nodes.map((node) => {
-        if (node.id === props.id) {
-          return {
-            ...node,
-            data: {
-              ...node.data,
-              ...values,
-            },
-          };
-        }
+  const handleSubmit = useCallback(
+    (values: IfFormValues) => {
+      setNodes((nodes) =>
+        nodes.map((node) => {
+          if (node.id !== props.id) return node;
+          const { condition: _legacy, ...rest } = node.data;
+          return { ...node, data: { ...rest, conditions: values.conditions } };
+        }),
+      );
+    },
+    [props.id, setNodes],
+  );
 
-        return node;
-      })
-    );
-  }
-
-  const nodeData = props.data;
-  const description = nodeData?.condition
-    ? `Condition: ${nodeData.condition.slice(0, 40)}${nodeData.condition.length > 40 ? "..." : ""}`
-    : "Not configured";
-  
   return (
     <>
-        <IfDialog 
-          open={dialogOpen} 
-          onOpenChange={setDialogOpen}
-          onSubmit={handleSubmit}
-          defaultValues={nodeData}
-        />
-        <BaseFlowControlNode
-            {...props}
-            id={props.id}
-            icon="/logos/if.svg"
-            name="If Logic"
-            status={NodeStatus}
-            description={description}
-            onSettings={handleOpenSettings}
-            onDoubleClick={handleOpenSettings}
-        />
+      <IfDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onSubmit={handleSubmit}
+        defaultValues={props.data}
+      />
+      <BaseFlowControlNode
+        {...props}
+        id={props.id}
+        icon="/logos/if.svg"
+        name="If Logic"
+        status={status}
+        description={describeIf(props.data)}
+        onSettings={handleOpenSettings}
+        onDoubleClick={handleOpenSettings}
+      />
     </>
   );
 });
