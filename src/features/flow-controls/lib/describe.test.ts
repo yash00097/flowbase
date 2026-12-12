@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { ConditionGroup } from "./conditions/schema";
 import {
   describeConditions,
   describeSwitch,
@@ -40,6 +41,13 @@ describe("describeConditions", () => {
   });
   it("empty list is not configured", () => {
     assert.equal(describeConditions(group(0, "and")), "Not configured");
+  });
+  it("defaults to AND when the combinator is missing", () => {
+    const { combinator: _combinator, ...rest } = group(2, "and");
+    assert.equal(
+      describeConditions(rest as unknown as ConditionGroup),
+      "2 conditions · AND",
+    );
   });
 });
 

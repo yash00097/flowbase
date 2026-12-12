@@ -10,7 +10,9 @@ export function describeConditions(group?: ConditionGroup): string {
   const n = group?.conditions?.length ?? 0;
   if (!group || n === 0) return NOT_CONFIGURED;
   const label = count(n, "condition");
-  return n === 1 ? label : `${label} · ${group.combinator.toUpperCase()}`;
+  return n === 1
+    ? label
+    : `${label} · ${group.combinator?.toUpperCase() ?? "AND"}`;
 }
 
 export function describeSwitch(data?: Partial<SwitchData>): string {
