@@ -1,3 +1,4 @@
+import { filterExecutor } from "@/features/flow-controls/components/filter/executor";
 import { ifExecutor } from "@/features/flow-controls/components/if/executor";
 import { gmailTriggerExecutor } from "@/features/triggers/components/gmail-trigger/executor";
 import { googleFormTriggerExecutor } from "@/features/triggers/components/google-form-trigger/executor";
@@ -45,6 +46,7 @@ export const executorRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.MOONSHOT]: moonshotExecutor,
   [NodeType.QWEN]: qwenExecutor,
   [NodeType.META]: metaExecutor,
+  [NodeType.FILTER]: filterExecutor,
 };
 
 export const getExecutor = (type: NodeType): NodeExecutor => {

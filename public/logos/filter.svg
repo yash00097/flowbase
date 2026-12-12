@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    :root { --fb-logo: #1f2937; }
+    @media (prefers-color-scheme: dark) { :root { --fb-logo: #e5e5ea; } }
+    svg { color: var(--fb-logo); }
+    .fb-fill { fill: currentColor; }
+    .fb-stroke { stroke: currentColor; }
+  </style>
+  <path class="fb-stroke" d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/>
+</svg>

@@ -19,6 +19,7 @@ import { mattermostChannel } from "./channels/mattermost";
 import { telegramChannel } from "./channels/telegram";
 import { webhookTriggerChannel } from "./channels/webhook-trigger";
 import { ifChannel } from "./channels/if";
+import { filterChannel } from "./channels/filter";
 import { gmailTriggerChannel } from "./channels/gmail-trigger";
 import { deepseekChannel } from "./channels/deepseek";
 import { xaiChannel } from "./channels/xai";
@@ -107,6 +108,7 @@ export const executeWorkflow = inngest.createFunction(
       moonshotChannel(),
       qwenChannel(),
       metaChannel(),
+      filterChannel(),
     ],
   },
   async ({ event, step, publish }) => {
