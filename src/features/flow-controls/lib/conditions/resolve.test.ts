@@ -44,6 +44,11 @@ describe("resolveValue", () => {
     );
   });
 
+  it("treats a leading this segment as the current context", () => {
+    assert.equal(resolveValue("{{this.x}}", { x: "a" }), "a");
+    assert.equal(resolveValue("{{this.a.b}}", { a: { b: 1 } }), 1);
+  });
+
   it("supports the json helper", () => {
     const out = resolveValue("{{json webhook.body.tags}}", ctx);
     assert.equal(typeof out, "string");
@@ -77,5 +82,6 @@ describe("template helpers", () => {
   it("parseRawPath", () => {
     assert.deepEqual(parseRawPath("{{ a.[b c].0 }}"), ["a", "b c", "0"]);
     assert.equal(parseRawPath("x {{a}}"), undefined);
+    assert.deepEqual(parseRawPath("{{this.a.b}}"), ["a", "b"]);
   });
 });
