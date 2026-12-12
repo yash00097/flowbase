@@ -22,14 +22,19 @@ const run = async (data: Record<string, unknown>, context = {}) => {
   return { statuses, promise: switchExecutor(params) };
 };
 
-const rule = (id: string, operator: string, rightValue: string) => ({
+const rule = (
+  id: string,
+  operator: string,
+  rightValue: string,
+  leftValue = "{{x}}",
+) => ({
   id,
   conditions: {
     combinator: "and",
     conditions: [
       {
         id: `c-${id}`,
-        leftValue: "{{x}}",
+        leftValue,
         type: "number",
         operator,
         rightValue,
@@ -94,6 +99,31 @@ describe("switchExecutor", () => {
     );
     assert.equal((await promise).activeHandle, "source-fallback");
     assert.deepEqual(statuses, ["loading", "success"]);
+  });
+
+  it("names the failing rule when a rule errors at evaluation", async () => {
+    const { statuses, promise } = await run(
+      { rules: [R1, rule("r2", "lt", "10", "{{y}}"), R3] },
+      { x: 500, y: "text" },
+    );
+    await assert.rejects(
+      promise,
+      (e: unknown) =>
+        e instanceof NonRetriableError &&
+        e.message ===
+          'Switch node: Rule 2: Condition 1: expected number, got string "text"',
+    );
+    assert.deepEqual(statuses, ["loading", "error"]);
+  });
+
+  it("names the failing rule when a rule is invalid at parse time", async () => {
+    const { promise } = await run({ rules: [R1, rule("r2", "lt", "abc")] });
+    await assert.rejects(
+      promise,
+      (e: unknown) =>
+        e instanceof NonRetriableError &&
+        e.message === 'Switch node: Rule 2: Condition 1: "abc" is not a number',
+    );
   });
 
   it("rejects with NonRetriableError when no rules are configured", async () => {

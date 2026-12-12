@@ -9,8 +9,11 @@ export type StatusPublisher = (
 export function parseNodeData<T>(schema: z.ZodType<T>, data: unknown): T {
   const result = schema.safeParse(data);
   if (result.success) return result.data;
+  const issue = result.error.issues[0];
+  const [root, index] = issue?.path ?? [];
+  const rule = root === "rules" && typeof index === "number";
   throw new ConditionTypeError(
-    result.error.issues[0]?.message ?? "Invalid node data",
+    `${rule ? `Rule ${index + 1}: ` : ""}${issue?.message ?? "Invalid node data"}`,
   );
 }
 
