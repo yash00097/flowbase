@@ -197,6 +197,12 @@ const conditionNodeGroup: NodeTypeGroup = {
             description: "Continue only when conditions match.",
             icon: "/logos/filter.svg",
         },
+        {
+            type: NodeType.SWITCH,
+            label: "Switch",
+            description: "Route to one of many outputs by rules.",
+            icon: "/logos/switch.svg",
+        },
     ],
 };
 
