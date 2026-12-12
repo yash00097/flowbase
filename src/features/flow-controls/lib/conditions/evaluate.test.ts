@@ -335,6 +335,29 @@ describe("evaluateCondition errors", () => {
     );
   });
 
+  it("throws on a bare-year dateTime literal instead of reading it as epoch ms", () => {
+    assert.throws(
+      () =>
+        evaluateCondition(
+          cond("dateTime", "after", "{{b.d}}", "2026"),
+          0,
+          ctx,
+          OFF,
+        ),
+      (e: unknown) => e instanceof ConditionTypeError,
+    );
+    assert.throws(
+      () =>
+        evaluateCondition(
+          cond("dateTime", "after", "2026", "2020-01-01"),
+          0,
+          ctx,
+          CT,
+        ),
+      (e: unknown) => e instanceof ConditionTypeError,
+    );
+  });
+
   it("does not throw when the other side is empty or missing", () => {
     assert.equal(
       evaluateCondition(

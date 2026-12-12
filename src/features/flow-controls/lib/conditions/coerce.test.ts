@@ -78,6 +78,16 @@ describe("parseLiteral", () => {
     assert.deepEqual(parseLiteral("2026-13-01", "dateTime"), { ok: false });
     assert.deepEqual(parseLiteral("2026-02-31", "dateTime"), { ok: false });
   });
+
+  it("rejects bare short digit strings instead of reading them as epoch ms", () => {
+    assert.deepEqual(parseLiteral("2026", "dateTime"), { ok: false });
+    assert.deepEqual(parseLiteral(" 2026 ", "dateTime"), { ok: false });
+    assert.deepEqual(parseLiteral("123456789", "dateTime"), { ok: false });
+    assert.deepEqual(parseLiteral("1765533600000", "dateTime"), {
+      ok: true,
+      value: new Date(1765533600000),
+    });
+  });
 });
 
 describe("toDate", () => {

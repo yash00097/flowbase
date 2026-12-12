@@ -15,6 +15,8 @@ const ISO =
   /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/;
 const EPOCH_MS = /^-?\d+$/;
+// Short digit strings ("2026") are years/ids, not epoch ms; only accept ms-scale literals.
+const EPOCH_MS_LITERAL = /^-?\d{10,}$/;
 
 const ok = (value: unknown) => ({ ok: true as const, value });
 const FAIL = { ok: false as const };
@@ -99,7 +101,10 @@ export function parseLiteral(raw: string, target: CoerceTarget): Parsed {
       return b === undefined ? FAIL : ok(b);
     }
     case "dateTime": {
-      const d = toDate(raw, false) ?? fromEpochString(raw.trim());
+      const s = raw.trim();
+      const d =
+        toDate(s, false) ??
+        (EPOCH_MS_LITERAL.test(s) ? fromEpochString(s) : undefined);
       return d ? ok(d) : FAIL;
     }
     case "array": {
