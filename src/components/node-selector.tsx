@@ -37,7 +37,11 @@ type NodeTypeGroup = {
     nodes: NodeTypeOption[];
 };
 
-const triggerNodes: NodeTypeOption[] = [
+const triggerNodeGroup: NodeTypeGroup = {
+  value: "trigger-nodes",
+  label: "Trigger Nodes",
+  description: "Start your workflow from a click, form, payment, webhook or email.",
+  nodes: [
   {
     type: NodeType.MANUAL_TRIGGER,
     label: "Trigger manually",
@@ -68,7 +72,8 @@ const triggerNodes: NodeTypeOption[] = [
     description: "Runs the flow when a Gmail email is received.",
     icon: "/logos/gmail.svg",
   },
-];
+  ],
+};
 
 const executionNodes: NodeTypeOption[] = [
   {
@@ -247,6 +252,39 @@ function NodeOptionRow({
     );
 }
 
+function NodeGroupItem({
+    group,
+    onSelect,
+}: {
+    group: NodeTypeGroup;
+    onSelect: (selection: NodeTypeOption) => void;
+}) {
+    return (
+        <AccordionItem value={group.value} className="border-b-0">
+            <AccordionTrigger className="border-l-2 border-transparent px-4 py-5 hover:border-l-primary hover:bg-muted/40 hover:no-underline">
+                <div className="flex flex-col items-start text-left">
+                    <span className="text-sm font-medium">{group.label}</span>
+                    <span className="text-xs font-normal text-muted-foreground">
+                        {group.description}
+                    </span>
+                </div>
+            </AccordionTrigger>
+            <AccordionContent className="pb-0">
+                <div className="ml-6 border-l border-border/60">
+                    {group.nodes.map((nodeType) => (
+                        <NodeOptionRow
+                            key={nodeType.type}
+                            nodeType={nodeType}
+                            onSelect={onSelect}
+                            nested
+                        />
+                    ))}
+                </div>
+            </AccordionContent>
+        </AccordionItem>
+    );
+}
+
 interface NodeSelectorProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -258,20 +296,15 @@ export function NodeSelector({ open, onOpenChange, children }: NodeSelectorProps
     const [search, setSearch] = useState("");
     const q = search.toLowerCase();
 
-    const filteredTriggerNodes = useMemo(
-        () => triggerNodes.filter(n =>
-            n.label.toLowerCase().includes(q) || n.description.toLowerCase().includes(q)
-        ),
-        [q]
-    );
-
-    const filteredConditionGroup = useMemo(
-        () => ({
-            ...conditionNodeGroup,
-            nodes: conditionNodeGroup.nodes.filter(n =>
-                n.label.toLowerCase().includes(q) || n.description.toLowerCase().includes(q)
-            ),
-        }),
+    const filteredTopGroups = useMemo(
+        () => [triggerNodeGroup, conditionNodeGroup]
+            .map(group => ({
+                ...group,
+                nodes: group.nodes.filter(n =>
+                    n.label.toLowerCase().includes(q) || n.description.toLowerCase().includes(q)
+                ),
+            }))
+            .filter(group => group.nodes.length > 0),
         [q]
     );
 
@@ -369,50 +402,14 @@ export function NodeSelector({ open, onOpenChange, children }: NodeSelectorProps
                         />
                     </div>
                 </SheetHeader>
-                {filteredTriggerNodes.length > 0 && (
-                    <div>
-                        {filteredTriggerNodes.map((nodeType) => (
-                            <NodeOptionRow
-                                key={nodeType.type}
-                                nodeType={nodeType}
-                                onSelect={handleNodeSelect}
-                            />
-                        ))}
-                    </div>
-                )}
-                {filteredTriggerNodes.length > 0 && filteredConditionGroup.nodes.length > 0 && <Separator />}
-                {filteredConditionGroup.nodes.length > 0 && (
+                {filteredTopGroups.length > 0 && (
                     <Accordion type="multiple" className="w-full">
-                        <AccordionItem
-                            value={filteredConditionGroup.value}
-                            className="border-b-0"
-                        >
-                            <AccordionTrigger className="border-l-2 border-transparent px-4 py-5 hover:border-l-primary hover:bg-muted/40 hover:no-underline">
-                                <div className="flex flex-col items-start text-left">
-                                    <span className="text-sm font-medium">
-                                        {filteredConditionGroup.label}
-                                    </span>
-                                    <span className="text-xs font-normal text-muted-foreground">
-                                        {filteredConditionGroup.description}
-                                    </span>
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pb-0">
-                                <div className="ml-6 border-l border-border/60">
-                                    {filteredConditionGroup.nodes.map((nodeType) => (
-                                        <NodeOptionRow
-                                            key={nodeType.type}
-                                            nodeType={nodeType}
-                                            onSelect={handleNodeSelect}
-                                            nested
-                                        />
-                                    ))}
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                        {filteredTopGroups.map((group) => (
+                            <NodeGroupItem key={group.value} group={group} onSelect={handleNodeSelect} />
+                        ))}
                     </Accordion>
                 )}
-                {(filteredConditionGroup.nodes.length > 0 || filteredTriggerNodes.length > 0) &&
+                {filteredTopGroups.length > 0 &&
                     (filteredExecutionNodes.length > 0 || filteredExecutionNodeGroups.length > 0) && (
                         <Separator />
                     )}
@@ -427,40 +424,12 @@ export function NodeSelector({ open, onOpenChange, children }: NodeSelectorProps
                         ))}
                         <Accordion type="multiple" className="w-full">
                             {filteredExecutionNodeGroups.map((group) => (
-                                <AccordionItem
-                                    key={group.value}
-                                    value={group.value}
-                                    className="border-b-0"
-                                >
-                                    <AccordionTrigger className="border-l-2 border-transparent px-4 py-5 hover:border-l-primary hover:bg-muted/40 hover:no-underline">
-                                        <div className="flex flex-col items-start text-left">
-                                            <span className="text-sm font-medium">
-                                                {group.label}
-                                            </span>
-                                            <span className="text-xs font-normal text-muted-foreground">
-                                                {group.description}
-                                            </span>
-                                        </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent className="pb-0">
-                                        <div className="ml-6 border-l border-border/60">
-                                            {group.nodes.map((nodeType) => (
-                                                <NodeOptionRow
-                                                    key={nodeType.type}
-                                                    nodeType={nodeType}
-                                                    onSelect={handleNodeSelect}
-                                                    nested
-                                                />
-                                            ))}
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
+                                <NodeGroupItem key={group.value} group={group} onSelect={handleNodeSelect} />
                             ))}
                         </Accordion>
                     </div>
                 )}
-                {filteredTriggerNodes.length === 0 &&
-                    filteredConditionGroup.nodes.length === 0 &&
+                {filteredTopGroups.length === 0 &&
                     filteredExecutionNodes.length === 0 &&
                     filteredExecutionNodeGroups.length === 0 && (
                         <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
