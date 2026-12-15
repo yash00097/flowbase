@@ -43,6 +43,7 @@ import {
   type SchedulePreset,
   scheduleDataSchema,
 } from "./schedule";
+import { TimezoneCombobox } from "./timezone-combobox";
 import {
   applyPreset,
   DAY_LABELS,
@@ -353,20 +354,13 @@ export const ScheduleTriggerDialog = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Timezone</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent className="max-h-72">
-                      {zones.map((zone) => (
-                        <SelectItem key={zone} value={zone}>
-                          {zone}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <TimezoneCombobox
+                      value={field.value}
+                      options={zones}
+                      onValueChange={field.onChange}
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

@@ -9,6 +9,8 @@ import {
   previewRuns,
   stateLabel,
   switchPresetKind,
+  timezoneAliases,
+  timezoneMatchScore,
   timezoneOptions,
   toFormValues,
 } from "./utils";
@@ -99,6 +101,46 @@ describe("timezoneOptions", () => {
     assert.ok(options.length > 100);
     assert.equal(new Set(options).size, options.length);
     assert.deepEqual(options, [...options].sort());
+  });
+});
+
+describe("timezoneMatchScore", () => {
+  const matches = (zone: string, search: string) =>
+    timezoneMatchScore(zone, search, timezoneAliases(zone)) > 0;
+
+  it("matches a substring anywhere in the id, ignoring case", () => {
+    assert.ok(matches("America/New_York", "york"));
+    assert.ok(matches("America/New_York", "YORK"));
+    assert.ok(matches("America/New_York", "america"));
+    assert.ok(matches("Europe/London", "lond"));
+  });
+
+  it("treats underscore, slash and space alike", () => {
+    assert.ok(matches("America/New_York", "new york"));
+    assert.ok(matches("America/New_York", "new_york"));
+    assert.ok(matches("America/New_York", "america/new york"));
+  });
+
+  it("hides non-matches", () => {
+    assert.equal(matches("America/New_York", "kolkata"), false);
+    assert.equal(matches("Europe/London", "york"), false);
+  });
+
+  it("shows everything for an empty search", () => {
+    assert.ok(matches("Europe/London", ""));
+    assert.ok(matches("Europe/London", "   "));
+  });
+
+  it("finds Kolkata by its modern name even though V8 lists Asia/Calcutta", () => {
+    assert.ok(timezoneOptions("UTC").includes("Asia/Calcutta"));
+    assert.ok(matches("Asia/Calcutta", "kolkata"));
+    assert.ok(matches("Asia/Calcutta", "calcutta"));
+    assert.ok(matches("Europe/Kiev", "kyiv"));
+  });
+
+  it("ranks a city match above a region match", () => {
+    assert.equal(timezoneMatchScore("Europe/London", "lon"), 2);
+    assert.equal(timezoneMatchScore("Europe/London", "europe"), 1);
   });
 });
 

@@ -104,6 +104,48 @@ export function timezoneOptions(current: string): string[] {
   return [...new Set([...zones, "UTC", current].filter(Boolean))].sort();
 }
 
+// V8 lists the legacy id (Asia/Calcutta) and not the modern one (Asia/Kolkata),
+// so searching the modern name must still find the listed zone.
+const TIMEZONE_ALIASES: Record<string, string[]> = {
+  "Asia/Calcutta": ["Kolkata"],
+  "Asia/Katmandu": ["Kathmandu"],
+  "Asia/Rangoon": ["Yangon"],
+  "Asia/Saigon": ["Ho Chi Minh"],
+  "Europe/Kiev": ["Kyiv"],
+  "America/Godthab": ["Nuuk"],
+  "Atlantic/Faeroe": ["Faroe"],
+  "Pacific/Enderbury": ["Kanton"],
+};
+
+export const timezoneAliases = (zone: string): string[] =>
+  TIMEZONE_ALIASES[zone] ?? [];
+
+const normalizeZone = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[_/\s]+/g, " ")
+    .trim();
+
+// cmdk filter: 0 hides, higher sorts first. Case-insensitive substring over the
+// whole id, with "_" and "/" treated as spaces ("york" and "new york" both
+// find America/New_York); a match on the city part ranks above a region match.
+export function timezoneMatchScore(
+  zone: string,
+  search: string,
+  aliases: readonly string[] = [],
+): number {
+  const query = normalizeZone(search);
+  if (!query) return 1;
+  const names = [zone, ...aliases].map(normalizeZone);
+  if (!names.some((name) => name.includes(query))) return 0;
+  const city = normalizeZone(zone.slice(zone.lastIndexOf("/") + 1));
+  return [city, ...aliases.map(normalizeZone)].some((name) =>
+    name.startsWith(query),
+  )
+    ? 2
+    : 1;
+}
+
 // Node data that fails validation still opens in the dialog: keep any raw
 // cron/timezone as a custom schedule so the user can fix it, otherwise reset.
 export function toFormValues(data: unknown, browserTz?: string): ScheduleData {
