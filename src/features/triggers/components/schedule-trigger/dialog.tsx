@@ -393,8 +393,8 @@ export const ScheduleTriggerDialog = ({
               <code className="rounded bg-muted px-1 py-0.5 font-mono">
                 {"{{schedule.previousRunAt}}"}
               </code>{" "}
-              is the previous fired time. It is empty on the first run after
-              turning on or editing the schedule.
+              is the previous fired time. It is usually empty on the first run
+              after turning on or editing the schedule; Resume keeps it.
             </p>
 
             <DialogFooter>

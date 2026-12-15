@@ -16,11 +16,13 @@ const FAILURE_PAUSE_STREAK = 3;
 export function gateFire({
   history,
   now,
+  failuresSince,
   isPro,
   limitedUntil,
 }: {
   history: RunHistoryRow[];
   now: Date;
+  failuresSince: Date;
   isPro: boolean;
   limitedUntil: Date | null;
 }): GateDecision {
@@ -35,7 +37,11 @@ export function gateFire({
   }
 
   const newestCompleted = history
-    .filter((r) => r.status !== "RUNNING")
+    .filter(
+      (r) =>
+        r.status !== "RUNNING" &&
+        r.startedAt.getTime() > failuresSince.getTime(),
+    )
     .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
     .slice(0, FAILURE_PAUSE_STREAK);
   if (

@@ -94,7 +94,7 @@ export const switchPresetKind = (
   currentCron: string,
 ) => applyPreset(presetForKind(kind, prev), currentCron);
 
-// Option list for the timezone select: the supported zones, "UTC", and the
+// Option list for the timezone combobox: the supported zones, "UTC", and the
 // current value (it may be an alias or an unsupported id that Intl accepts).
 export function timezoneOptions(current: string): string[] {
   const zones =

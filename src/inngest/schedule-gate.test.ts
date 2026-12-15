@@ -12,7 +12,12 @@ const row = (status: RunHistoryRow["status"], ms: number): RunHistoryRow => ({
   startedAt: ago(ms),
 });
 
-const free = { isPro: false, limitedUntil: null } as const;
+const SINCE = new Date("2026-01-01T00:00:00.000Z");
+const free = {
+  isPro: false,
+  limitedUntil: null,
+  failuresSince: SINCE,
+} as const;
 
 describe("gateFire", () => {
   it("skips a slot while a RUNNING row started within 24h", () => {
@@ -107,7 +112,13 @@ describe("gateFire", () => {
       row("FAILED", 3 * HOUR),
     ];
     assert.deepEqual(
-      gateFire({ history, now: NOW, isPro: true, limitedUntil: null }),
+      gateFire({
+        history,
+        now: NOW,
+        failuresSince: SINCE,
+        isPro: true,
+        limitedUntil: null,
+      }),
       { kind: "pause-failures" },
     );
   });
@@ -117,6 +128,7 @@ describe("gateFire", () => {
       gateFire({
         history: [],
         now: NOW,
+        failuresSince: SINCE,
         isPro: true,
         limitedUntil: new Date("2026-07-01T00:00:00.000Z"),
       }),
@@ -126,7 +138,13 @@ describe("gateFire", () => {
 
   it("fires for Pro without clearing when no limit is set", () => {
     assert.deepEqual(
-      gateFire({ history: [], now: NOW, isPro: true, limitedUntil: null }),
+      gateFire({
+        history: [],
+        now: NOW,
+        failuresSince: SINCE,
+        isPro: true,
+        limitedUntil: null,
+      }),
       { kind: "fire", clearLimit: false },
     );
   });
@@ -136,6 +154,7 @@ describe("gateFire", () => {
       gateFire({
         history: [],
         now: NOW,
+        failuresSince: SINCE,
         isPro: false,
         limitedUntil: new Date("2026-07-01T00:00:00.000Z"),
       }),
@@ -148,6 +167,7 @@ describe("gateFire", () => {
       gateFire({
         history: [],
         now: NOW,
+        failuresSince: SINCE,
         isPro: false,
         limitedUntil: new Date("2026-06-01T00:00:00.000Z"),
       }),
@@ -159,5 +179,41 @@ describe("gateFire", () => {
     assert.deepEqual(gateFire({ history: [], now: NOW, ...free }), {
       kind: "meter",
     });
+  });
+
+  it("still skips for a RUNNING row started before failuresSince (within 24h)", () => {
+    assert.deepEqual(
+      gateFire({
+        history: [row("RUNNING", 3 * HOUR)],
+        now: NOW,
+        ...free,
+        failuresSince: ago(1 * HOUR),
+      }),
+      { kind: "skip-overlap" },
+    );
+  });
+
+  it("does not pause on 3 FAILED rows all older than failuresSince", () => {
+    const history = [
+      row("FAILED", 2 * HOUR),
+      row("FAILED", 3 * HOUR),
+      row("FAILED", 4 * HOUR),
+    ];
+    assert.deepEqual(
+      gateFire({ history, now: NOW, ...free, failuresSince: ago(1 * HOUR) }),
+      { kind: "meter" },
+    );
+  });
+
+  it("pauses on 3 FAILED rows newer than failuresSince", () => {
+    const history = [
+      row("FAILED", 1 * HOUR),
+      row("FAILED", 2 * HOUR),
+      row("FAILED", 3 * HOUR),
+    ];
+    assert.deepEqual(
+      gateFire({ history, now: NOW, ...free, failuresSince: ago(4 * HOUR) }),
+      { kind: "pause-failures" },
+    );
   });
 });

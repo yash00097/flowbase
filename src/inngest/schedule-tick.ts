@@ -120,7 +120,6 @@ async function processNode({
     where: {
       workflowId,
       inngestEventId: { startsWith: `schedule-${nodeId}-` },
-      startedAt: { gt: current.failuresSince },
     },
     orderBy: { startedAt: "desc" },
     take: 10,
@@ -130,6 +129,7 @@ async function processNode({
   const gate = gateFire({
     history,
     now,
+    failuresSince: current.failuresSince,
     isPro: await isPro(userId),
     limitedUntil: current.limitedUntil,
   });
