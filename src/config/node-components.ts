@@ -24,6 +24,7 @@ import { SwitchNode } from "@/features/flow-controls/components/switch/node";
 import { NodeType } from "@/generated/prisma";
 import type { NodeTypes } from "@xyflow/react";
 import { GmailTriggerNode } from "@/features/triggers/components/gmail-trigger/node";
+import { ScheduleTriggerNode } from "@/features/triggers/components/schedule-trigger/node";
 
 export const nodeComponents = {
     [NodeType.INITIAL]: InitialNode,
@@ -45,6 +46,7 @@ export const nodeComponents = {
     [NodeType.FILTER]: FilterNode,
     [NodeType.SWITCH]: SwitchNode,
     [NodeType.GMAIL_TRIGGER]: GmailTriggerNode,
+    [NodeType.SCHEDULE_TRIGGER]: ScheduleTriggerNode,
     [NodeType.DEEPSEEK]: DeepSeekNode,
     [NodeType.XAI]: XaiNode,
     [NodeType.MOONSHOT]: MoonshotNode,
