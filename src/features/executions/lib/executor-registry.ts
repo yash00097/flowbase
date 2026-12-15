@@ -4,6 +4,7 @@ import { switchExecutor } from "@/features/flow-controls/components/switch/execu
 import { gmailTriggerExecutor } from "@/features/triggers/components/gmail-trigger/executor";
 import { googleFormTriggerExecutor } from "@/features/triggers/components/google-form-trigger/executor";
 import { manualTriggerExecutor } from "@/features/triggers/components/manual-trigger/executor";
+import { scheduleTriggerExecutor } from "@/features/triggers/components/schedule-trigger/executor";
 import { stripeTriggerExecutor } from "@/features/triggers/components/stripe-trigger/executor";
 import { webhookTriggerExecutor } from "@/features/triggers/components/webhook-trigger/executor";
 import { NodeType } from "@/generated/prisma";
@@ -49,6 +50,8 @@ export const executorRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.META]: metaExecutor,
   [NodeType.FILTER]: filterExecutor,
   [NodeType.SWITCH]: switchExecutor,
+  // Node data is untrusted JSON; the executor tolerates missing fields.
+  [NodeType.SCHEDULE_TRIGGER]: scheduleTriggerExecutor as NodeExecutor,
 };
 
 export const getExecutor = (type: NodeType): NodeExecutor => {
