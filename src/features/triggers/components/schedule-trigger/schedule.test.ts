@@ -202,6 +202,42 @@ describe("evaluateSchedule", () => {
       "invalid",
     );
   });
+
+  describe("fixed wall-clock fall-back dedupe", () => {
+    const fallBack: ScheduleData = {
+      cron: "30 1 * * *",
+      timezone: "America/New_York",
+      active: true,
+    };
+    // 05:30Z is 01:30 EDT and 06:30Z is 01:30 EST: same local label.
+    const evaluateWith = (lastFiredAt: Date | null) =>
+      evaluateSchedule({
+        data: fallBack,
+        nodeCreatedAt: at("2026-10-01T00:00:00Z"),
+        now: at("2026-11-01T06:31:00Z"),
+        state: {
+          lastSlotAt: at("2026-10-31T05:30:00Z"),
+          lastFiredAt,
+          configKey: configKey(fallBack),
+          pausedReason: null,
+        },
+      });
+
+    it("skips a slot whose local time already fired", () => {
+      assert.deepEqual(evaluateWith(at("2026-11-01T06:30:00Z")), {
+        kind: "skip",
+        slot: at("2026-11-01T05:30:00Z"),
+        reason: "dst",
+      });
+    });
+
+    it("fires the same slot when nothing fired at that local time", () => {
+      assert.deepEqual(evaluateWith(null), {
+        kind: "due",
+        slot: at("2026-11-01T05:30:00Z"),
+      });
+    });
+  });
 });
 
 // Ticks once per minute over [from, to) and returns the fired slots.
