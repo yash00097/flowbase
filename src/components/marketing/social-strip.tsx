@@ -19,7 +19,7 @@ export function SocialStrip() {
         ref={ref}
         className="fb-reveal mx-auto flex w-full max-w-[1280px] flex-col items-start gap-6 px-6 py-10 md:flex-row md:items-center md:gap-12 md:px-10"
       >
-        <p className="fb-mono text-[11.5px] uppercase tracking-[0.18em] text-[color:var(--fb-ink-muted)] whitespace-nowrap">
+        <p className="fb-mono whitespace-nowrap text-[12px] text-[color:var(--fb-ink-muted)]">
           Built with
         </p>
         <ul className="flex flex-wrap items-center gap-x-10 gap-y-4">
@@ -29,7 +29,7 @@ export function SocialStrip() {
                 href={item.href}
                 target="_blank"
                 rel="noreferrer"
-                className="fb-display cursor-pointer text-[18px] font-[500] text-[color:var(--fb-ink-soft)] transition-colors hover:text-[color:var(--fb-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--fb-accent)]"
+                className="fb-display text-[18px] font-[500] text-[color:var(--fb-ink-soft)] transition-colors hover:text-[color:var(--fb-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--fb-accent)]"
               >
                 {item.name}
               </a>

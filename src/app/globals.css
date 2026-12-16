@@ -294,8 +294,11 @@
 .fb-landing .fb-display {
   font-family: var(--fb-font-display);
   font-feature-settings: "ss01";
+}
+/* Tight tracking only reads well at headline sizes */
+.fb-landing h1.fb-display,
+.fb-landing h2.fb-display {
   letter-spacing: -0.025em;
-  line-height: 0.95;
 }
 
 .fb-landing .fb-mono {
@@ -329,8 +332,6 @@
     transform: none;
   }
   .fb-edge-flow,
-  .fb-pulse,
-  .fb-marquee,
   .fb-run-state,
   .fb-run-dot {
     animation: none !important;
@@ -359,22 +360,6 @@
 .fb-edge-flow {
   stroke-dasharray: 4 8;
   animation: fb-edge-flow 1.4s linear infinite;
-}
-
-@keyframes fb-pulse {
-  0%,
-  100% {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-.fb-pulse {
-  animation: fb-pulse 1.6s var(--fb-ease-in-out) infinite;
-  transform-origin: center;
 }
 
 /* Fake live run cycle on hero status pill.
@@ -413,72 +398,4 @@
 }
 .fb-run-dot {
   animation: fb-run-dot 4.8s var(--fb-ease-in-out) infinite;
-}
-
-/* Purple grid — crossed lines + accent dots at intersections.
-   Slow drift gives canvas a living feel without distracting.
-   Tuned for dark landing surface; low chroma keeps it from screaming. */
-.fb-grid-bg {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in oklch, var(--fb-accent) 10%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in oklch, var(--fb-accent) 10%, transparent) 1px,
-      transparent 1px
-    ),
-    radial-gradient(
-      circle at 1px 1px,
-      color-mix(in oklch, var(--fb-accent) 45%, transparent) 1.2px,
-      transparent 0
-    );
-  background-size:
-    56px 56px,
-    56px 56px,
-    56px 56px;
-  background-position:
-    0 0,
-    0 0,
-    0 0;
-  animation: fb-grid-drift 18s linear infinite;
-  will-change: background-position;
-}
-
-@keyframes fb-grid-drift {
-  0% {
-    background-position:
-      0 0,
-      0 0,
-      0 0;
-  }
-  100% {
-    background-position:
-      56px 56px,
-      56px 56px,
-      56px 56px;
-  }
-}
-
-/* Soft vignette layered over grid so content always has headroom. */
-.fb-grid-vignette {
-  background:
-    radial-gradient(
-      ellipse 90% 70% at 50% 0%,
-      color-mix(in oklch, var(--fb-accent) 8%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 100% 60% at 50% 100%,
-      color-mix(in oklch, var(--fb-paper) 80%, transparent),
-      transparent 55%
-    );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fb-grid-bg {
-    animation: none;
-  }
 }
