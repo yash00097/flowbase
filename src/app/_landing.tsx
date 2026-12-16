@@ -11,15 +11,7 @@ import { SocialStrip } from "@/components/marketing/social-strip";
 export default function Landing() {
   return (
     <div className="fb-landing relative min-h-screen bg-[color:var(--fb-paper)] text-[color:var(--fb-ink)] selection:bg-[color:var(--fb-accent)]/25 selection:text-[color:var(--fb-ink)]">
-      <div
-        aria-hidden="true"
-        className="fb-grid-bg pointer-events-none fixed inset-0 z-0 opacity-[0.55]"
-      />
-      <div
-        aria-hidden="true"
-        className="fb-grid-vignette pointer-events-none fixed inset-0 z-0"
-      />
-      <div className="relative z-10">
+      <div>
         <Nav />
         <main>
           <Hero />
