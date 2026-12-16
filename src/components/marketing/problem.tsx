@@ -1,7 +1,6 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Eyebrow } from "./section-header";
 import { useReveal } from "./use-reveal";
 
 export function Problem() {
@@ -9,16 +8,21 @@ export function Problem() {
   const refB = useReveal<HTMLDivElement>();
   return (
     <section className="relative text-[color:var(--fb-ink)]">
-      <div className="mx-auto w-full max-w-[1280px] px-6 py-16 md:px-10 md:py-24">
+      <div className="mx-auto w-full max-w-[1280px] px-6 py-16 md:px-10 md:py-26">
         <div className="grid gap-10 md:grid-cols-[1fr_1fr] md:gap-14 lg:gap-20">
           <div ref={refA} className="fb-reveal">
-            <Eyebrow>The shift</Eyebrow>
-            <h2 className="fb-display text-[clamp(40px,6vw,72px)] font-[500] leading-[1.02] text-[color:var(--fb-ink)]">
+            <p className="fb-display mb-6 flex items-center gap-3 text-[15px] italic text-[color:var(--fb-ink-muted)]">
+              <span aria-hidden="true">§</span>
+              The shift
+            </p>
+            <h2 className="fb-display text-[clamp(40px,6vw,76px)] font-[700] leading-[1.02] text-[color:var(--fb-ink)]">
               Automation tools
               <br />
               forgot they were
               <br />
-              <span className="text-[color:var(--fb-ink-soft)]">software</span>
+              <span className="italic text-[color:var(--fb-accent-ink)]">
+                software.
+              </span>
             </h2>
           </div>
           <div
@@ -30,13 +34,12 @@ export function Problem() {
               <p className="mb-6">
                 Zapier hides your logic behind a wizard. n8n asks you to run a
                 database and a queue yourself. The low-code tools you inherited
-                behave like furniture: useful until you need to move them.
+                behave like furniture — useful until you need to move them.
               </p>
               <p>
-                Flowbase treats automations the way your code is treated.
-                Variables you name, typed conditions, real executions and logs
-                you can read. It runs on Next.js, Postgres and Inngest, so it
-                goes wherever those three already run.
+                Flowbase treats automations the way your code is treated. Typed
+                inputs. Real executions. Branching you can reason about. Logs
+                you can grep. One binary you can host anywhere a container runs.
               </p>
             </div>
           </div>
@@ -44,4 +47,4 @@ export function Problem() {
       </div>
     </section>
   );
-}
+} 

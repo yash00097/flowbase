@@ -2,101 +2,99 @@
 
 import {
   Braces,
-  Clock,
   GitBranch,
   LineChart,
-  type LucideIcon,
+  Radio,
   ShieldCheck,
-  Split,
   Workflow,
 } from "lucide-react";
 import type { CSSProperties } from "react";
-import { SectionHeader } from "./section-header";
 import { useReveal } from "./use-reveal";
 
 type Capability = {
   label: string;
   title: string;
   body: string;
-  icon: LucideIcon;
-  span: string;
-  visual?: "flow" | "prompt" | "log" | "condition";
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  span: "lg" | "md" | "sm";
+  visual?: "flow" | "code" | "log";
 };
 
 const capabilities: Capability[] = [
   {
     label: "Canvas",
-    title: "A canvas that keeps up with your thinking",
-    body: "Drag, connect, branch. Each node writes its result to a variable you name, and every node after it can template that value with Handlebars.",
+    title: "A canvas that keeps up with your thinking.",
+    body: "Drag, connect, branch. Edges carry typed payloads between nodes so you never wonder what a handle emits.",
     icon: Workflow,
-    span: "md:col-span-4 md:row-span-2",
+    span: "lg",
     visual: "flow",
   },
   {
     label: "Runtime",
-    title: "Durable runs on Inngest",
-    body: "Nodes execute in topological order as Inngest steps. Retries and step memoization come without writing a scheduler.",
+    title: "Durable runs on Inngest.",
+    body: "Topological execution. Retries, step memoization, and replay — without you writing a scheduler.",
     icon: GitBranch,
-    span: "md:col-span-2",
-  },
-  {
-    label: "Triggers",
-    title: "Six ways to start a run",
-    body: "Manual, webhook, Google Form, Stripe event, Gmail and schedule. Schedules take presets or raw cron, in any timezone.",
-    icon: Clock,
-    span: "md:col-span-2",
+    span: "sm",
   },
   {
     label: "Observability",
-    title: "Logs that look like dev tools",
-    body: "Every node publishes realtime status. Timing, payloads and errors stream into the editor while the run executes.",
+    title: "Logs that look like dev tools.",
+    body: "Every node publishes realtime status. Timing, payloads, errors — streamed into the editor as it runs.",
     icon: LineChart,
-    span: "md:col-span-3",
+    span: "md",
     visual: "log",
   },
   {
-    label: "AI nodes",
-    title: "Eight AI providers, one node shape",
-    body: "Claude, GPT, Gemini, Grok, DeepSeek, Kimi, Qwen and Muse. Pick a preset model or paste any model ID, and the reply lands in a variable for the next node.",
-    icon: Braces,
-    span: "md:col-span-3",
-    visual: "prompt",
+    label: "Triggers",
+    title: "Webhooks, forms, payments, manual.",
+    body: "Bring any event. Sign it, template the response, route the payload — no glue services required.",
+    icon: Radio,
+    span: "sm",
   },
   {
-    label: "Conditions",
-    title: "If, Filter and Switch",
-    body: "If splits true from false, Filter drops what doesn't match, Switch sends each item to the output of the first rule it passes. Conditions are typed and evaluated without eval.",
-    icon: Split,
-    span: "md:col-span-4",
-    visual: "condition",
+    label: "AI nodes",
+    title: "Eight AI providers. First-class.",
+    body: "Claude, GPT, Gemini, Grok, DeepSeek, Kimi, Qwen, Muse. Pick a model per node or paste any model ID. Handlebars templating, outputs stream downstream.",
+    icon: Braces,
+    span: "md",
+    visual: "code",
   },
   {
     label: "Credentials",
-    title: "Keys encrypted at rest",
-    body: "AES via Cryptr, scoped per user and picked per node. Secrets never reach the browser.",
+    title: "Keys encrypted at rest.",
+    body: "AES via Cryptr. Scoped per user, selected per node. Never expose secrets to the browser.",
     icon: ShieldCheck,
-    span: "md:col-span-2",
+    span: "sm",
   },
 ];
 
 export function Capabilities() {
   return (
     <section id="capabilities" className="relative">
-      <div className="mx-auto w-full max-w-[1280px] px-6 py-16 md:px-10 md:py-24">
-        <SectionHeader
-          eyebrow="Capabilities"
-          title={
-            <>
-              A small set of primitives
+      <div className="mx-auto w-full max-w-[1280px] px-6 py-16 md:px-10 md:py-26">
+        <div className="mb-10 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="fb-mono mb-5 flex items-center gap-3 text-[12px] text-[color:var(--fb-ink-muted)]">
+              <span className="fb-tnum">02</span>
+              <span aria-hidden="true" className="h-px w-6 bg-[color:var(--fb-rule)]" />
+              Capabilities
+            </p>
+            <h2 className="fb-display max-w-[18ch] text-[clamp(38px,5.5vw,64px)] font-[700] leading-[1.02] text-[color:var(--fb-ink)]">
+              A small set of primitives.
               <br />
-              <span className="text-[color:var(--fb-ink-soft)]">
-                Nothing you'll outgrow
+              <span className="italic text-[color:var(--fb-accent-ink)]">
+                Nothing you'll outgrow.
               </span>
-            </>
-          }
-          aside="Flowbase ships the smallest surface that runs real automations. Add a node when the job needs one, not because the UI had an empty slot."
-        />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
+            </h2>
+          </div>
+          <p className="max-w-[44ch] text-[16px] leading-[1.6] text-[color:var(--fb-ink-soft)]">
+            Flowbase ships the smallest surface area that runs real production
+            automations. Add a node when the job demands one — not because the
+            UI had an empty slot.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6 md:gap-5">
           {capabilities.map((cap, i) => (
             <CapabilityCard key={cap.label} cap={cap} index={i} />
           ))}
@@ -108,22 +106,30 @@ export function Capabilities() {
 
 function CapabilityCard({ cap, index }: { cap: Capability; index: number }) {
   const ref = useReveal<HTMLDivElement>();
+  const spanClass =
+    cap.span === "lg"
+      ? "md:col-span-4 md:row-span-2"
+      : cap.span === "md"
+        ? "md:col-span-3"
+        : "md:col-span-2";
   const Icon = cap.icon;
   return (
     <article
       ref={ref}
-      className={`fb-reveal flex flex-col gap-6 rounded-[14px] border border-[color:var(--fb-rule)] bg-[color:var(--fb-paper-2)]/60 p-6 transition-colors duration-200 hover:bg-[color:var(--fb-paper-2)] md:p-8 ${cap.span}`}
+      className={`fb-reveal group relative flex flex-col gap-6 rounded-[14px] border border-[color:var(--fb-rule)] bg-[color:var(--fb-paper-2)]/60 p-7 transition-colors duration-300 hover:bg-[color:var(--fb-paper-2)] md:p-9 ${spanClass}`}
       style={{ "--fb-stagger": index } as CSSProperties}
     >
-      <p className="fb-mono flex items-center gap-2 text-[12px] text-[color:var(--fb-ink-muted)]">
-        <Icon size={16} strokeWidth={1.5} />
-        {cap.label}
-      </p>
+      <div className="flex items-center gap-3">
+        <Icon size={18} className="text-[color:var(--fb-ink-soft)]" />
+        <p className="fb-mono text-[11px] uppercase tracking-[0.16em] text-[color:var(--fb-ink-muted)]">
+          {cap.label}
+        </p>
+      </div>
       <div className="flex-1">
-        <h3 className="fb-display text-[clamp(22px,2.4vw,28px)] font-[500] leading-[1.1] text-[color:var(--fb-ink)]">
+        <h3 className="fb-display text-[clamp(22px,2.4vw,30px)] font-[500] leading-[1.08] tracking-[-0.01em] text-[color:var(--fb-ink)]">
           {cap.title}
         </h3>
-        <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.6] text-[color:var(--fb-ink-soft)]">
+        <p className="mt-4 max-w-[60ch] text-[15px] leading-[1.6] text-[color:var(--fb-ink-soft)]">
           {cap.body}
         </p>
       </div>
@@ -132,18 +138,6 @@ function CapabilityCard({ cap, index }: { cap: Capability; index: number }) {
   );
 }
 
-const panel =
-  "fb-mono overflow-hidden rounded-[8px] border border-[color:var(--fb-rule)] bg-[color:var(--fb-paper)] p-4 text-[12px] leading-[1.7] text-[color:var(--fb-ink-soft)]";
-
-const flowNodes = [
-  { x: 10, y: 66, label: "schedule", w: 68 },
-  { x: 114, y: 66, label: "http", w: 52 },
-  { x: 202, y: 66, label: "gemini", w: 60 },
-  { x: 298, y: 66, label: "switch", w: 60 },
-  { x: 410, y: 26, label: "slack", w: 60 },
-  { x: 410, y: 106, label: "mattermost", w: 92 },
-];
-
 function CapabilityVisual({
   kind,
 }: {
@@ -151,41 +145,48 @@ function CapabilityVisual({
 }) {
   if (kind === "flow") {
     return (
-      <svg viewBox="0 0 520 160" className="h-auto w-full" aria-hidden="true">
-        <g
-          fill="none"
-          stroke="var(--fb-ink-muted)"
-          strokeWidth={1.2}
-          opacity={0.6}
-        >
-          <path d="M 78 80 H 114" />
-          <path d="M 166 80 H 202" />
-          <path d="M 262 80 H 298" />
-          <path d="M 358 80 C 384 80, 384 120, 410 120" />
+      <svg
+        viewBox="0 0 520 160"
+        className="h-auto w-full text-[color:var(--fb-ink-soft)]"
+        aria-hidden="true"
+      >
+        <title>Flow routing diagram</title>
+        <g fill="none" stroke="currentColor" strokeWidth={1.2} opacity={0.5}>
+          <path d="M 70 80 L 150 80" />
+          <path d="M 210 80 C 250 80, 260 40, 295 40" />
+          <path
+            d="M 210 80 C 250 80, 260 120, 295 120"
+            className="fb-edge-flow"
+            stroke="var(--fb-accent)"
+            strokeWidth={1.6}
+          />
+          <path d="M 375 40 L 420 40" />
+          <path d="M 355 120 L 420 120" />
         </g>
-        <path
-          d="M 358 80 C 384 80, 384 40, 410 40"
-          fill="none"
-          stroke="var(--fb-accent)"
-          strokeWidth={1.5}
-          className="fb-edge-flow"
-        />
-        {flowNodes.map((n) => (
+        {[
+          { x: 10, y: 66, label: "trigger", w: 60 },
+          { x: 150, y: 66, label: "route", w: 60 },
+          { x: 295, y: 26, label: "ai · sonnet", w: 80 },
+          { x: 295, y: 106, label: "http", w: 60 },
+          { x: 420, y: 26, label: "slack", w: 60 },
+          { x: 420, y: 106, label: "notion", w: 60 },
+        ].map((n) => (
           <g key={n.label}>
             <rect
               x={n.x}
               y={n.y}
-              rx={n.label === "schedule" ? 12 : 6}
+              rx={8}
+              ry={8}
               width={n.w}
               height={28}
               fill="var(--fb-paper)"
               stroke="var(--fb-rule)"
             />
             <text
-              x={n.x + 10}
+              x={n.x + 8}
               y={n.y + 18}
               fontFamily="var(--fb-font-mono)"
-              fontSize={10}
+              fontSize={9}
               fill="var(--fb-ink-soft)"
             >
               {n.label}
@@ -195,83 +196,61 @@ function CapabilityVisual({
       </svg>
     );
   }
-  if (kind === "prompt") {
+  if (kind === "code") {
     return (
-      <pre className={panel}>
+      <pre className="fb-mono overflow-hidden rounded-[10px] border border-[color:var(--fb-rule)] bg-[color:var(--fb-paper)] p-4 text-[12.5px] leading-[1.7] text-[color:var(--fb-ink-soft)]">
         <code>
-          <span className="text-[color:var(--fb-ink-muted)]">user prompt</span>
-          {"\n"}
-          {"Classify as urgent, billing or other:\n"}
-          <span className="text-[color:var(--fb-accent-ink)]">
-            {"{{json issues.httpResponse.data}}"}
-          </span>
-          {"\n\n"}
-          <span className="text-[color:var(--fb-ink-muted)]">output</span>{" "}
-          <span className="text-[color:var(--fb-accent-ink)]">
-            {"{{triage.text}}"}
-          </span>
+          <span className="text-[color:var(--fb-accent-ink)]">ai</span>
+          {".prompt({ model: "}
+          <span className="text-[color:var(--fb-ink)]">"sonnet-4"</span>
+          {", input: "}
+          <br />
+          {"  "}
+          <span className="text-[color:var(--fb-accent-ink)]">$trigger</span>
+          {".body.message "}
+          <br />
+          {"}) →  "}
+          <span className="text-[color:var(--fb-accent-ink)]">$intent</span>
         </code>
       </pre>
     );
   }
-  if (kind === "condition") {
-    const rules = [
-      { output: "urgent", value: '"urgent"', hit: true },
-      { output: "billing", value: '"billing"', hit: false },
+  if (kind === "log") {
+    const rows: Array<{
+      t: string;
+      node: string;
+      status: "ok" | "run" | "retry";
+      ms: string;
+    }> = [
+      { t: "14:02:11.204", node: "trigger", status: "ok", ms: "8ms" },
+      { t: "14:02:11.212", node: "ai.intent", status: "ok", ms: "612ms" },
+      { t: "14:02:11.824", node: "branch", status: "ok", ms: "2ms" },
+      { t: "14:02:11.827", node: "slack.send", status: "run", ms: "—" },
     ];
+    const dot = {
+      ok: "var(--fb-live)",
+      run: "var(--fb-accent)",
+      retry: "oklch(0.72 0.17 55)",
+    };
     return (
-      <div className={panel} aria-hidden="true">
-        {rules.map((r) => (
-          <div
-            key={r.output}
-            className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-3"
-          >
-            <span className="truncate text-[color:var(--fb-accent-ink)]">
-              {"{{triage.text}}"}
-            </span>
-            <span className="text-[color:var(--fb-ink-muted)]">contains</span>
-            <span className="text-[color:var(--fb-ink)]">{r.value}</span>
+      <pre
+        className="fb-mono overflow-hidden rounded-[10px] border border-[color:var(--fb-rule)] bg-[color:var(--fb-paper)] p-4 text-[12px] leading-[1.7] text-[color:var(--fb-ink-soft)]"
+        aria-hidden="true"
+      >
+        {rows.map((r) => (
+          <div key={r.node} className="flex items-center gap-3">
+            <span className="text-[color:var(--fb-ink-muted)]">{r.t}</span>
             <span
-              className={`flex items-center gap-2 ${r.hit ? "text-[color:var(--fb-ink)]" : "text-[color:var(--fb-ink-muted)]"}`}
-            >
-              <span
-                className={`size-1.5 rounded-full ${r.hit ? "bg-[color:var(--fb-accent)]" : "bg-[color:var(--fb-rule)]"}`}
-              />
-              {r.output}
-            </span>
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: dot[r.status] }}
+            />
+            <span className="text-[color:var(--fb-ink)]">{r.node}</span>
+            <span className="text-[color:var(--fb-ink-muted)]">{r.ms}</span>
           </div>
         ))}
-      </div>
+      </pre>
     );
   }
-  const rows = [
-    { t: "09:00:00.204", node: "schedule", ok: true, ms: "8ms" },
-    { t: "09:00:00.212", node: "http", ok: true, ms: "188ms" },
-    { t: "09:00:00.400", node: "gemini", ok: true, ms: "612ms" },
-    { t: "09:00:01.012", node: "switch", ok: true, ms: "2ms" },
-    { t: "09:00:01.014", node: "slack", ok: false, ms: "running" },
-  ];
-  return (
-    <pre className={panel} aria-hidden="true">
-      {rows.map((r) => (
-        <div key={r.node} className="flex items-center gap-3">
-          <span className="fb-tnum text-[color:var(--fb-ink-muted)]">
-            {r.t}
-          </span>
-          <span
-            className="size-1.5 rounded-full"
-            style={{
-              backgroundColor: r.ok
-                ? "oklch(0.72 0.14 150)"
-                : "var(--fb-accent)",
-            }}
-          />
-          <span className="text-[color:var(--fb-ink)]">{r.node}</span>
-          <span className="fb-tnum ml-auto text-[color:var(--fb-ink-muted)]">
-            {r.ms}
-          </span>
-        </div>
-      ))}
-    </pre>
-  );
+  return null;
 }
