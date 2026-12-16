@@ -132,6 +132,7 @@ model Workflow {
   nodes Node[]
   connections Connection[]
   executions Execution[]
+  scheduleTriggers ScheduleTrigger[]
 
   userId String
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -162,6 +163,7 @@ enum NodeType {
   MATTERMOST
   FILTER
   SWITCH
+  SCHEDULE_TRIGGER
 }
 
 model Node{
@@ -183,6 +185,22 @@ model Node{
   credential Credential? @relation(fields: [credentialId], references: [id])
 
   webhookConfig WebhookConfig?
+}
+
+model ScheduleTrigger {
+  id            String    @id @default(cuid())
+  nodeId        String    @unique // no FK on purpose: canvas saves delete+recreate Node rows
+  workflowId    String
+  workflow      Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  userId        String
+  configKey     String // `${cron}|${timezone}`; a change re-baselines (plain string, no hashing, client-safe)
+  lastSlotAt    DateTime // claim cursor: latest slot handled (fired, skipped or baselined)
+  lastFiredAt   DateTime? // latest slot actually fired; null until first fire after (re)baseline
+  pausedReason  String? // "failures" | null
+  failuresSince DateTime // only executions started after this count toward the 3-failure pause
+  limitedUntil  DateTime? // free-tier cap hit: no fires before this instant (start of next month)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 }
 
 enum WebhookStatus {

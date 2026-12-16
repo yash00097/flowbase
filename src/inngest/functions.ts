@@ -22,6 +22,7 @@ import { ifChannel } from "./channels/if";
 import { filterChannel } from "./channels/filter";
 import { switchChannel } from "./channels/switch";
 import { gmailTriggerChannel } from "./channels/gmail-trigger";
+import { scheduleTriggerChannel } from "./channels/schedule-trigger";
 import { deepseekChannel } from "./channels/deepseek";
 import { xaiChannel } from "./channels/xai";
 import { moonshotChannel } from "./channels/moonshot";
@@ -111,6 +112,7 @@ export const executeWorkflow = inngest.createFunction(
       metaChannel(),
       filterChannel(),
       switchChannel(),
+      scheduleTriggerChannel(),
     ],
   },
   async ({ event, step, publish }) => {

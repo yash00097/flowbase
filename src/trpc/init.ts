@@ -2,6 +2,8 @@ import { auth } from '@/lib/auth';
 import { polarClient } from '@/lib/polar';
 import prisma from '@/lib/db';
 import { FREE_TIER_LIMITS } from '@/config/constants';
+import { incrementExecutionUsage } from '@/lib/execution-usage';
+import { hasActiveSubscription } from '@/lib/subscription';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { headers } from 'next/headers';
 import { cache } from 'react';
@@ -59,18 +61,6 @@ export const premiumProcedure = protectedProcedure.use(
   }
 );
 
-// Helper to check if user has an active Polar subscription
-async function hasActiveSubscription(userId: string): Promise<boolean> {
-  try {
-    const customer = await polarClient.customers.getStateExternal({
-      externalId: userId,
-    });
-    return !!(customer.activeSubscriptions && customer.activeSubscriptions.length > 0);
-  } catch {
-    return false;
-  }
-}
-
 // Procedure for workflow creation — free users limited to 3 workflows
 export const workflowCreateProcedure = protectedProcedure.use(
   async ({ ctx, next }) => {
@@ -101,21 +91,10 @@ export const executeWorkflowProcedure = protectedProcedure.use(
     const isPro = await hasActiveSubscription(ctx.auth.user.id);
 
     if (!isPro) {
-      const now = new Date();
-      const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const startOfNextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const usage = await incrementExecutionUsage(ctx.auth.user.id);
 
-      // Atomic increment-then-check. Upsert guarantees one row per (userId, yearMonth);
-      // `increment` is a DB-level atomic op, so concurrent dispatches cannot both pass
-      // the limit by racing on a read-then-write.
-      const usage = await prisma.executionUsage.upsert({
-        where: { userId_yearMonth: { userId: ctx.auth.user.id, yearMonth } },
-        create: { userId: ctx.auth.user.id, yearMonth, count: 1 },
-        update: { count: { increment: 1 } },
-      });
-
-      if (usage.count > FREE_TIER_LIMITS.executionsPerMonth) {
-        const resetDate = startOfNextMonth.toLocaleDateString('en-US', {
+      if (usage.overLimit) {
+        const resetDate = usage.resetsAt.toLocaleDateString('en-US', {
           month: 'long',
           day: 'numeric',
           year: 'numeric',

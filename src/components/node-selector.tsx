@@ -2,10 +2,11 @@
 
 import { createId } from "@paralleldrive/cuid2";
 import { useReactFlow } from "@xyflow/react";
-import { GlobeIcon, MousePointerIcon, SearchIcon } from "lucide-react";
+import { ClockIcon, GlobeIcon, MousePointerIcon, SearchIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AI_PROVIDERS } from "@/features/executions/lib/ai-providers";
+import { defaultScheduleData } from "@/features/triggers/components/schedule-trigger/schedule";
 import {
     Accordion,
     AccordionContent,
@@ -40,7 +41,7 @@ type NodeTypeGroup = {
 const triggerNodeGroup: NodeTypeGroup = {
   value: "trigger-nodes",
   label: "Trigger Nodes",
-  description: "Start your workflow from a click, form, payment, webhook or email.",
+  description: "Start your workflow from a click, form, payment, webhook, email or schedule.",
   nodes: [
   {
     type: NodeType.MANUAL_TRIGGER,
@@ -71,6 +72,12 @@ const triggerNodeGroup: NodeTypeGroup = {
     label: "Gmail Trigger",
     description: "Runs the flow when a Gmail email is received.",
     icon: "/logos/gmail.svg",
+  },
+  {
+    type: NodeType.SCHEDULE_TRIGGER,
+    label: "Schedule",
+    description: "Run on a timetable: every N minutes, daily, weekly or custom cron.",
+    icon: ClockIcon,
   },
   ],
 };
@@ -345,6 +352,17 @@ export function NodeSelector({ open, onOpenChange, children }: NodeSelectorProps
             }
 
         }
+
+        if (selection.type === NodeType.SCHEDULE_TRIGGER) {
+            const hasScheduleTrigger = getNodes().some(
+                (node) => node.type === NodeType.SCHEDULE_TRIGGER,
+            );
+
+            if (hasScheduleTrigger) {
+                toast.error("Only one schedule trigger is allowed per workflow");
+                return;
+            }
+        }
         setNodes((nodes)=>{
             const hasInitialNode = nodes.some(node => node.type === NodeType.INITIAL);
 
@@ -358,7 +376,9 @@ export function NodeSelector({ open, onOpenChange, children }: NodeSelectorProps
 
             const newNode = {
                 id: createId(),
-                data:{},
+                data: selection.type === NodeType.SCHEDULE_TRIGGER
+                    ? defaultScheduleData(Intl.DateTimeFormat().resolvedOptions().timeZone)
+                    : {},
                 position: flowPosition,
                 type: selection.type,
             };

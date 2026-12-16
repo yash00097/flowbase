@@ -5,6 +5,7 @@ import { PAGINATION } from "@/config/constants";
 import { NodeType } from "@/generated/prisma";
 import type { Node, Edge} from "@xyflow/react";
 import { sendWorkflowExecution } from "@/inngest/utils";
+import { TRPCError } from "@trpc/server";
 
 
 export const workflowsRouter = createTRPCRouter({
@@ -91,6 +92,13 @@ export const workflowsRouter = createTRPCRouter({
         )
         .mutation(async({ ctx, input }) => {
             const { id, nodes, edges } = input;
+
+            if (nodes.filter((node) => node.type === NodeType.SCHEDULE_TRIGGER).length > 1) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Only one schedule trigger is allowed per workflow",
+                });
+            }
 
             const workflow = await prisma.workflow.findUniqueOrThrow({
                 where: {
